@@ -1,7 +1,7 @@
 import os
 from datetime import timedelta
 from pathlib import Path
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, render_template, request, send_from_directory, session, url_for
 from dotenv import load_dotenv
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from psycopg2 import OperationalError
@@ -63,6 +63,9 @@ app.register_blueprint(familia_bp)
 ENDPOINTS_CONTA_FAMILIA = {
     "static",
     "home",
+    "manifest",
+    "service_worker",
+    "offline",
     "auth.logout",
     "auth.registrar_consentimento",
     "legal.privacidade",
@@ -86,6 +89,29 @@ def restringir_conta_familia():
 @app.route("/")
 def home():
     return render_template("landing.html")
+
+
+# App instalável (PWA): manifest e service worker na raiz do site.
+@app.route("/manifest.webmanifest")
+def manifest():
+    response = send_from_directory(app.static_folder, "manifest.webmanifest",
+                                   mimetype="application/manifest+json")
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
+@app.route("/sw.js")
+def service_worker():
+    response = send_from_directory(app.static_folder, "sw.js",
+                                   mimetype="application/javascript")
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
+
+
+@app.route("/offline")
+def offline():
+    return render_template("offline.html")
 
 
 @app.after_request
