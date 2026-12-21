@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session
+import hashlib
+from flask import Blueprint, flash, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
 import psycopg2
@@ -179,6 +180,72 @@ def register():
                 conn.close()
 
     return render_template("register.html", erro=erro, nome=nome, email=email)
+
+
+def _buscar_redefinicao(cur, token):
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    cur.execute("""
+        SELECT r.id, r.usuario_id, u.email
+        FROM senha_redefinicoes r
+        JOIN usuarios u ON u.id = r.usuario_id
+        WHERE r.token_hash = %s
+          AND r.usado_em IS NULL
+          AND r.expira_em > NOW()
+    """, (token_hash,))
+    return cur.fetchone()
+
+
+@auth_bp.route("/redefinir-senha/<token>", methods=["GET", "POST"])
+def redefinir_senha(token):
+    if len(token) < 32 or len(token) > 128:
+        return render_template("redefinir_senha.html", valido=False), 404
+
+    conn = None
+    try:
+        conn = conectar()
+        cur = conn.cursor()
+        redefinicao = _buscar_redefinicao(cur, token)
+
+        if not redefinicao:
+            return render_template("redefinir_senha.html", valido=False), 404
+
+        if request.method == "GET":
+            return render_template("redefinir_senha.html", valido=True)
+
+        senha = request.form.get("senha", "")
+        confirmar_senha = request.form.get("confirmar_senha", "")
+
+        if not senha_valida(senha):
+            return render_template("redefinir_senha.html", valido=True,
+                                   erro="A senha deve ter pelo menos 8 caracteres.")
+        if senha != confirmar_senha:
+            return render_template("redefinir_senha.html", valido=True,
+                                   erro="As senhas não conferem.")
+
+        cur.execute("UPDATE usuarios SET senha = %s WHERE id = %s",
+                    (generate_password_hash(senha), redefinicao["usuario_id"]))
+        # Um link usado invalida todos os outros da mesma conta.
+        cur.execute("""
+            UPDATE senha_redefinicoes SET usado_em = NOW()
+            WHERE usuario_id = %s AND usado_em IS NULL
+        """, (redefinicao["usuario_id"],))
+        cur.execute("DELETE FROM login_tentativas WHERE email = %s", (redefinicao["email"],))
+        conn.commit()
+
+        session.clear()
+        flash("Senha alterada. Entre com a nova senha.", "sucesso")
+        return redirect(url_for("auth.login"))
+    except Exception as e:
+        if conn:
+            conn.rollback()
+        logger.exception(f"Erro ao redefinir senha: {e}")
+        if request.method != "POST":
+            raise
+        return render_template("redefinir_senha.html", valido=True,
+                               erro="Não foi possível salvar a senha. Tente novamente.")
+    finally:
+        if conn:
+            conn.close()
 
 
 @auth_bp.route("/logout", methods=["POST"])
