@@ -324,6 +324,58 @@ document.addEventListener("DOMContentLoaded", () => {
         registrarGrafico(canvasTendencia);
     }
 
+    function inicializarGraficoFamilia() {
+        const dadosFamilia = document.getElementById("dados-familia");
+        const canvasFamilia = document.getElementById("graficoFamiliaCategorias");
+
+        if (!dadosFamilia || !canvasFamilia) return;
+
+        if (typeof Chart === "undefined") {
+            mostrarAvisoGrafico(canvasFamilia, "Não foi possível carregar o gráfico da família agora.");
+            return;
+        }
+
+        const labels = lerJsonDataset(dadosFamilia, "categoriasLabels");
+        const valores = lerJsonDataset(dadosFamilia, "categoriasValores");
+
+        if (!labels.length || labels.length !== valores.length) {
+            mostrarAvisoGrafico(canvasFamilia, "Nenhuma despesa da família neste mês.");
+            return;
+        }
+
+        const cores = chartColors();
+        const paleta = [cores.petrol, cores.green, cores.violet, cores.blue, cores.red, "#f59e0b", "#14b8a6", "#ec4899", "#94a3b8"];
+
+        new Chart(canvasFamilia, {
+            type: "doughnut",
+            data: {
+                labels,
+                datasets: [{
+                    data: valores,
+                    backgroundColor: labels.map((_, indice) => paleta[indice % paleta.length]),
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "62%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: { color: cores.text, padding: 12, font: { size: 12, weight: "700" } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => `${context.label}: ${formatarMoeda.format(Number(context.raw || 0))}`
+                        }
+                    }
+                }
+            }
+        });
+        registrarGrafico(canvasFamilia);
+    }
+
     function filtrarCategorias(tipoSelect, categoriaSelect) {
         if (!tipoSelect || !categoriaSelect) return;
 
@@ -352,6 +404,11 @@ document.addEventListener("DOMContentLoaded", () => {
         filtrarCategorias(
             document.getElementById("tipo"),
             document.getElementById("categoria_id")
+        );
+
+        filtrarCategorias(
+            document.getElementById("familia_tipo"),
+            document.getElementById("familia_categoria")
         );
 
         document.querySelectorAll(".editar-transacao form").forEach((form) => {
@@ -430,11 +487,13 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         inicializarGraficoResumo();
         inicializarGraficoTendencia();
+        inicializarGraficoFamilia();
     }
 
     inicializarNavegacaoInterna();
     inicializarGraficoResumo();
     inicializarGraficoTendencia();
+    inicializarGraficoFamilia();
     inicializarFiltrosDeCategoria();
     inicializarFiltrosDeTransacoes();
     inicializarAnimacoes();

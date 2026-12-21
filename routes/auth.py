@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
+import psycopg2
 
 from db import conectar
 from decorators import is_safe_url, login_required
@@ -250,6 +251,26 @@ def exportar_dados():
             ORDER BY dia_vencimento
         """, (usuario_id,))
         export_data["dados"]["gastos_fixos"] = format_rows(cur.fetchall())
+
+        try:
+            cur.execute("""
+                SELECT id, nome, parentesco, created_at
+                FROM familia_membros
+                WHERE usuario_id = %s
+                ORDER BY nome
+            """, (usuario_id,))
+            export_data["dados"]["familia_membros"] = format_rows(cur.fetchall())
+
+            cur.execute("""
+                SELECT id, membro_id, tipo, descricao, valor, categoria, data, recorrente, created_at
+                FROM familia_lancamentos
+                WHERE usuario_id = %s
+                ORDER BY data DESC
+            """, (usuario_id,))
+            export_data["dados"]["familia_lancamentos"] = format_rows(cur.fetchall())
+        except psycopg2.Error:
+            # Tabelas da área de Família ainda não criadas neste banco.
+            conn.rollback()
 
         json_data = json.dumps(export_data, indent=2, ensure_ascii=False)
         filename = f"granasimples_dados_usuario_{usuario_id}.json"

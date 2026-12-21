@@ -13,6 +13,7 @@ from routes import (
     categorias_bp,
     gastos_fixos_bp,
     legal_bp,
+    familia_bp,
 )
 
 base_dir = Path(__file__).resolve().parent
@@ -52,6 +53,7 @@ app.register_blueprint(metas_bp)
 app.register_blueprint(categorias_bp)
 app.register_blueprint(gastos_fixos_bp)
 app.register_blueprint(legal_bp)
+app.register_blueprint(familia_bp)
 
 
 @app.route("/")
