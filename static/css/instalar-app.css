@@ -1,0 +1,38 @@
+.aviso-instalar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9999;
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--surface, #ffffff);
+    color: var(--navy, #0f172a);
+    border: 1px solid var(--slate-200, #e2e8f0);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    transform: translateY(140%);
+    opacity: 0;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    flex-wrap: wrap;
+}
+.aviso-instalar.visivel { transform: translateY(0); opacity: 1; }
+.aviso-instalar-icone { width: 44px; height: 44px; border-radius: 12px; flex: 0 0 44px; }
+.aviso-instalar-texto { flex: 1 1 160px; display: flex; flex-direction: column; gap: 2px; font-size: 0.92rem; line-height: 1.35; }
+.aviso-instalar-texto span { color: var(--slate-500, #64748b); }
+.aviso-instalar-acoes { display: flex; gap: 8px; margin-left: auto; }
+.aviso-instalar-acoes button {
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.aviso-instalar-sim { background: linear-gradient(135deg, #22c55e, #0e7490); color: #f8fafc; }
+.aviso-instalar-nao { background: transparent; color: var(--slate-500, #64748b); }
+[data-theme="dark"] .aviso-instalar { background: #0f172a; color: #f8fafc; border-color: #334155; }
