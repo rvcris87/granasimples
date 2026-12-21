@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova senha - Grana Simples</title>
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% include '_pwa_head.html' %}
+</head>
+<body class="login-page">
+
+<div class="login-container">
+    <div class="auth-card-header">
+        <a href="/" class="brand-lockup">
+            <span class="brand-mark">G</span>
+            <span>GranaSimples</span>
+        </a>
+    </div>
+
+    {% if valido %}
+        <h1>Criar nova senha</h1>
+        <p>Escolha a nova senha da sua conta. O link vale uma vez só.</p>
+
+        {% if erro %}
+            <div class="toast toast-erro">{{ erro }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="auth-field">
+                <span>Nova senha</span>
+                <div class="password-field">
+                    <input type="password" name="senha" placeholder="Pelo menos 8 caracteres" autocomplete="new-password" minlength="8" required autofocus>
+                    <button type="button" class="password-toggle" aria-label="Mostrar senha">Mostrar</button>
+                </div>
+            </label>
+
+            <label class="auth-field">
+                <span>Confirmar nova senha</span>
+                <div class="password-field">
+                    <input type="password" name="confirmar_senha" placeholder="Repita a senha" autocomplete="new-password" minlength="8" required>
+                    <button type="button" class="password-toggle" aria-label="Mostrar senha">Mostrar</button>
+                </div>
+            </label>
+
+            <button type="submit" class="btn">Salvar nova senha</button>
+        </form>
+    {% else %}
+        <h1>Link inválido</h1>
+        <p>Esse link expirou ou já foi usado. Peça um novo link.</p>
+        <p class="auth-footer"><a href="{{ url_for('auth.login') }}">Voltar para o login</a></p>
+    {% endif %}
+</div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+</body>
+</html>

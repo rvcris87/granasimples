@@ -28,6 +28,9 @@
     {% if erro %}
         <div class="toast toast-erro">{{ erro }}</div>
     {% endif %}
+    {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+        <div class="toast toast-{{ 'sucesso' if categoria == 'sucesso' else 'erro' }}">{{ mensagem }}</div>
+    {% endfor %}
 
     <form method="POST" action="{{ url_for('auth.login') }}">
         <input type='hidden' name="csrf_token" value="{{ csrf_token() }}">
