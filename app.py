@@ -4,6 +4,9 @@ from pathlib import Path
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from dotenv import load_dotenv
 from flask_wtf.csrf import CSRFProtect, CSRFError
+from psycopg2 import OperationalError
+
+from db import DatabaseConfigError
 
 from routes import (
     auth_bp,
@@ -88,6 +91,18 @@ def erro_404(e):
 @app.errorhandler(500)
 def erro_500(e):
     return render_template("erro.html", codigo=500, titulo="Erro interno", mensagem="Ocorreu um erro interno. Tente novamente em instantes."), 500
+
+@app.errorhandler(OperationalError)
+@app.errorhandler(DatabaseConfigError)
+def erro_banco(e):
+    app.logger.error("Falha de conexão com o banco: %s", e)
+    return render_template(
+        "erro.html",
+        codigo=503,
+        titulo="Banco indisponível",
+        mensagem="Não foi possível conectar ao banco de dados agora. Tente novamente em alguns minutos."
+    ), 503
+
 
 @app.errorhandler(CSRFError)
 def handle_csrf_error(e):
