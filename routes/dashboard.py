@@ -18,6 +18,9 @@ from utils import (
     buscar_movimentacoes_metas,
     calcular_saldo_global,
     buscar_transacoes_recentes,
+    calcular_dados_familia,
+    dados_familia_vazios,
+    CATEGORIAS_FAMILIA,
     parse_mes
 )
 from db import conectar, DatabaseConfigError
@@ -93,6 +96,18 @@ def app_dashboard():
             )
             movimentacoes_metas = {}
 
+        try:
+            familia = calcular_dados_familia(usuario_id, mes, conn=conn)
+        except Exception as e:
+            # Antes da migração da área de Família as tabelas não existem;
+            # o painel continua funcionando e a seção mostra um aviso.
+            logger.warning(
+                "Falha ao carregar dados da familia para usuario %s: %s",
+                usuario_id,
+                e
+            )
+            familia = dados_familia_vazios(disponivel=False)
+
     except (OperationalError, DatabaseConfigError) as e:
         logger.exception(f"Erro de conexão com o banco ao carregar dashboard para usuário {usuario_id}: {e}")
         return render_template(
@@ -156,6 +171,8 @@ def app_dashboard():
         inteligencia=inteligencia,
         uso_categorias=uso_categorias,
         movimentacoes_metas=movimentacoes_metas,
+        familia=familia,
+        categorias_familia=CATEGORIAS_FAMILIA,
         mes=mes,
         mes_referencia=mes or date.today().strftime("%Y-%m"),
         data_hoje=date.today().isoformat()

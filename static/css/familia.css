@@ -1,0 +1,113 @@
+/* Complementos da área de Família. A base visual está em style.css. */
+
+.resumo-cards.familia-resumo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.familia-recorrentes {
+    margin-bottom: 20px;
+}
+
+.familia-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.familia-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--petrol);
+}
+
+.familia-membros-lista {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.familia-membro-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface-2);
+}
+
+.familia-membro-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.familia-contribuicao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface-2);
+}
+
+.familia-contribuicao h3 {
+    font-size: 0.98rem;
+}
+
+.familia-tabela {
+    min-width: 0;
+}
+
+.familia-tabela small {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.familia-tabela small.entrada {
+    color: var(--green-strong);
+}
+
+.familia-tabela small.saida {
+    color: var(--red);
+}
+
+.familia-nota {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+@media (max-width: 1180px) {
+    .resumo-cards.familia-resumo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .resumo-cards.familia-resumo {
+        grid-template-columns: 1fr;
+    }
+
+    /* Com o item Família, a barra inferior ganha mais um ícone. */
+    .sidebar-nav {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .sidebar-nav::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .sidebar .nav-icon {
+        width: 38px;
+        min-width: 38px;
+        min-height: 40px;
+    }
+}

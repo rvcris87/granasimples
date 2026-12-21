@@ -983,3 +983,208 @@ def buscar_transacoes_recentes(usuario_id, limite=20, conn=None):
         conn.close()
 
     return transacoes
+
+
+# ============================================================================
+# ÁREA DE FAMÍLIA
+# Renda e despesas da família, separadas das finanças pessoais do usuário.
+# ============================================================================
+
+CATEGORIAS_FAMILIA = {
+    "despesa": [
+        "Moradia",
+        "Mercado",
+        "Contas da casa",
+        "Saúde",
+        "Educação",
+        "Transporte",
+        "Filhos",
+        "Lazer",
+        "Outros",
+    ],
+    "renda": [
+        "Salário",
+        "Benefício ou pensão",
+        "Renda extra",
+        "Ajuda de familiar",
+        "Outros",
+    ],
+}
+
+
+def categoria_familia_valida(tipo, categoria):
+    return categoria in CATEGORIAS_FAMILIA.get(tipo, [])
+
+
+def dados_familia_vazios(disponivel=False):
+    return {
+        "disponivel": disponivel,
+        "membros": [],
+        "lancamentos": [],
+        "total_renda": 0.0,
+        "total_despesas": 0.0,
+        "saldo": 0.0,
+        "percentual_comprometido": 0.0,
+        "categorias_labels": [],
+        "categorias_valores": [],
+        "por_membro": [],
+        "despesas_mes_anterior": 0.0,
+        "variacao_despesas": None,
+        "recorrentes_pendentes": 0,
+    }
+
+
+def calcular_dados_familia(usuario_id, mes, conn=None):
+    """
+    Resumo da família no mês: renda, despesas, saldo, despesas por categoria,
+    contribuição de cada membro (com a parte proporcional à renda) e
+    recorrentes do mês anterior que ainda não foram repetidos.
+
+    Toda consulta é filtrada por usuario_id.
+    """
+    inicio, fim = intervalo_mes(mes)
+    inicio_anterior = adicionar_meses(inicio, -1)
+
+    fechar_conn = conn is None
+    conn = conn or conectar()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT id, nome, parentesco
+            FROM familia_membros
+            WHERE usuario_id = %s
+            ORDER BY LOWER(nome)
+        """, (usuario_id,))
+        membros = cur.fetchall()
+
+        cur.execute("""
+            SELECT
+                l.id,
+                l.tipo,
+                l.descricao,
+                l.valor,
+                l.categoria,
+                l.data,
+                l.recorrente,
+                l.membro_id,
+                m.nome AS membro_nome
+            FROM familia_lancamentos l
+            LEFT JOIN familia_membros m
+              ON m.id = l.membro_id
+             AND m.usuario_id = l.usuario_id
+            WHERE l.usuario_id = %s
+              AND l.data >= %s
+              AND l.data < %s
+            ORDER BY l.data DESC, l.id DESC
+        """, (usuario_id, inicio, fim))
+        lancamentos = cur.fetchall()
+
+        cur.execute("""
+            SELECT COALESCE(SUM(valor), 0) AS total
+            FROM familia_lancamentos
+            WHERE usuario_id = %s
+              AND tipo = 'despesa'
+              AND data >= %s
+              AND data < %s
+        """, (usuario_id, inicio_anterior, inicio))
+        despesas_mes_anterior = float(cur.fetchone()["total"] or 0)
+
+        cur.execute("""
+            SELECT COUNT(*) AS quantidade
+            FROM familia_lancamentos a
+            WHERE a.usuario_id = %s
+              AND a.recorrente = TRUE
+              AND a.data >= %s
+              AND a.data < %s
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM familia_lancamentos b
+                  WHERE b.usuario_id = a.usuario_id
+                    AND b.data >= %s
+                    AND b.data < %s
+                    AND COALESCE(b.origem_id, b.id) = COALESCE(a.origem_id, a.id)
+              )
+        """, (usuario_id, inicio_anterior, inicio, inicio, fim))
+        recorrentes_pendentes = int(cur.fetchone()["quantidade"] or 0)
+    finally:
+        if fechar_conn:
+            conn.close()
+
+    total_renda = sum((float(l["valor"] or 0) for l in lancamentos if l["tipo"] == "renda"), 0.0)
+    total_despesas = sum((float(l["valor"] or 0) for l in lancamentos if l["tipo"] == "despesa"), 0.0)
+    saldo = total_renda - total_despesas
+    percentual_comprometido = (total_despesas / total_renda * 100) if total_renda > 0 else 0.0
+
+    despesas_por_categoria = {}
+    for l in lancamentos:
+        if l["tipo"] == "despesa":
+            despesas_por_categoria[l["categoria"]] = despesas_por_categoria.get(l["categoria"], 0.0) + float(l["valor"] or 0)
+    categorias_ordenadas = sorted(despesas_por_categoria.items(), key=lambda item: item[1], reverse=True)
+
+    # Contribuição por membro. Lançamentos sem membro entram em "Família (geral)".
+    contribuicoes = {}
+    ordem = []
+    for membro in membros:
+        contribuicoes[membro["id"]] = {
+            "membro_id": membro["id"],
+            "nome": membro["nome"],
+            "parentesco": membro["parentesco"],
+            "renda": 0.0,
+            "despesas_pagas": 0.0,
+        }
+        ordem.append(membro["id"])
+
+    for l in lancamentos:
+        chave = l["membro_id"] if l["membro_id"] in contribuicoes else None
+        if chave is None and None not in contribuicoes:
+            contribuicoes[None] = {
+                "membro_id": None,
+                "nome": "Família (geral)",
+                "parentesco": None,
+                "renda": 0.0,
+                "despesas_pagas": 0.0,
+            }
+            ordem.append(None)
+        campo = "renda" if l["tipo"] == "renda" else "despesas_pagas"
+        contribuicoes[chave][campo] += float(l["valor"] or 0)
+
+    por_membro = []
+    for chave in ordem:
+        item = contribuicoes[chave]
+        if total_renda > 0:
+            item["percentual_renda"] = item["renda"] / total_renda * 100
+            # Parte justa: fatia das despesas proporcional à renda de cada um.
+            # Não se aplica a "Família (geral)", que não é uma pessoa.
+            item["parte_justa"] = (
+                total_despesas * item["renda"] / total_renda
+                if chave is not None else None
+            )
+        else:
+            item["percentual_renda"] = 0.0
+            item["parte_justa"] = None
+        item["diferenca"] = (
+            item["despesas_pagas"] - item["parte_justa"]
+            if item["parte_justa"] is not None else None
+        )
+        por_membro.append(item)
+
+    variacao_despesas = None
+    if despesas_mes_anterior > 0:
+        variacao_despesas = (total_despesas - despesas_mes_anterior) / despesas_mes_anterior * 100
+
+    return {
+        "disponivel": True,
+        "membros": membros,
+        "lancamentos": lancamentos,
+        "total_renda": total_renda,
+        "total_despesas": total_despesas,
+        "saldo": saldo,
+        "percentual_comprometido": percentual_comprometido,
+        "categorias_labels": [nome for nome, _ in categorias_ordenadas],
+        "categorias_valores": [round(valor, 2) for _, valor in categorias_ordenadas],
+        "por_membro": por_membro,
+        "despesas_mes_anterior": despesas_mes_anterior,
+        "variacao_despesas": variacao_despesas,
+        "recorrentes_pendentes": recorrentes_pendentes,
+    }
