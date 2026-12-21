@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Família - GranaSimples</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/gastos-fixos.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/familia.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+
+<body class="dashboard-page familia-page">
+<main class="dashboard-main">
+    <div class="dashboard-container">
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+          {% if mensagens %}
+            <div class="toast-container" aria-live="polite" aria-atomic="true">
+              {% for categoria, mensagem in mensagens %}
+                <div class="toast toast-{{ categoria }}">{{ mensagem }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <header class="topbar">
+            <div class="topbar-text">
+                <p class="section-eyebrow">GranaSimples · Família</p>
+                <h1>Olá, {{ nome }}</h1>
+                <p>Aqui você registra a renda e as despesas da casa.</p>
+            </div>
+
+            <div class="topbar-actions familia-topbar-actions">
+                <form method="GET" action="{{ url_for('familia.pagina') }}" class="topbar-filter">
+                    <input type="month" name="mes" value="{{ mes }}" aria-label="Filtrar por mês">
+                    <button class="btn" type="submit"><i class="fa-solid fa-filter"></i> Filtrar</button>
+                </form>
+                <button class="btn btn-secundario" type="button" data-theme-toggle aria-label="Alternar tema"><i class="fa-solid fa-circle-half-stroke"></i></button>
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secundario"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+                </form>
+            </div>
+        </header>
+
+        {% set familia_pagina_propria = true %}
+        {% include "_familia_secao.html" %}
+
+        <div id="dados-familia" data-categorias-labels='{{ familia.categorias_labels | tojson | safe }}' data-categorias-valores='{{ familia.categorias_valores | tojson | safe }}'></div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/prevenir-duplo-clique.js') }}" defer></script>
+</body>
+</html>

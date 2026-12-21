@@ -26,6 +26,8 @@ def login():
     email = ""
 
     if "usuario_id" in session:
+        if session.get("tipo_conta") == "familia":
+            return redirect(url_for("familia.pagina"))
         return redirect(url_for("dashboard.app_dashboard"))
 
     if request.method == "POST":
@@ -45,11 +47,20 @@ def login():
             conn = conectar()
             cur = conn.cursor()
 
-            cur.execute("""
-                SELECT id, nome, senha
-                FROM usuarios
-                WHERE email = %s
-            """, (email,))
+            try:
+                cur.execute("""
+                    SELECT id, nome, senha, tipo_conta
+                    FROM usuarios
+                    WHERE email = %s
+                """, (email,))
+            except psycopg2.errors.UndefinedColumn:
+                # Banco ainda sem a migração da família separada.
+                conn.rollback()
+                cur.execute("""
+                    SELECT id, nome, senha, 'pessoal' AS tipo_conta
+                    FROM usuarios
+                    WHERE email = %s
+                """, (email,))
             usuario = cur.fetchone()
 
             if usuario and check_password_hash(usuario["senha"], senha):
@@ -59,6 +70,10 @@ def login():
                 session.permanent = True
                 session["usuario_id"] = usuario["id"]
                 session["usuario_nome"] = usuario["nome"]
+                session["tipo_conta"] = usuario["tipo_conta"] or "pessoal"
+
+                if session["tipo_conta"] == "familia":
+                    return redirect(url_for("familia.pagina"))
 
                 next_url = request.args.get("next") or request.form.get("next")
                 if next_url and is_safe_url(next_url):
@@ -149,6 +164,7 @@ def register():
             session.permanent = True
             session["usuario_id"] = usuario["id"]
             session["usuario_nome"] = usuario["nome"]
+            session["tipo_conta"] = "pessoal"
 
             return redirect(url_for("dashboard.app_dashboard"))
 
@@ -253,20 +269,25 @@ def exportar_dados():
         export_data["dados"]["gastos_fixos"] = format_rows(cur.fetchall())
 
         try:
+            # Só a família de que a pessoa é dona.
+            cur.execute("SELECT id FROM familias WHERE dono_usuario_id = %s", (usuario_id,))
+            familia = cur.fetchone()
+            familia_id = familia["id"] if familia else None
+
             cur.execute("""
                 SELECT id, nome, parentesco, created_at
                 FROM familia_membros
-                WHERE usuario_id = %s
+                WHERE familia_id = %s
                 ORDER BY nome
-            """, (usuario_id,))
+            """, (familia_id,))
             export_data["dados"]["familia_membros"] = format_rows(cur.fetchall())
 
             cur.execute("""
                 SELECT id, membro_id, tipo, descricao, valor, categoria, data, recorrente, created_at
                 FROM familia_lancamentos
-                WHERE usuario_id = %s
+                WHERE familia_id = %s
                 ORDER BY data DESC
-            """, (usuario_id,))
+            """, (familia_id,))
             export_data["dados"]["familia_lancamentos"] = format_rows(cur.fetchall())
         except psycopg2.Error:
             # Tabelas da área de Família ainda não criadas neste banco.
@@ -310,5 +331,7 @@ def registrar_consentimento():
         if conn:
             conn.close()
 
+    if session.get("tipo_conta") == "familia":
+        return redirect(url_for("familia.pagina"))
     return redirect(url_for("dashboard.app_dashboard"))
 

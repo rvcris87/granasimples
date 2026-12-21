@@ -1,7 +1,7 @@
 import os
 import logging
 from datetime import date
-from flask import Blueprint, render_template, request, session, abort
+from flask import Blueprint, render_template, request, session, abort, redirect, url_for
 from psycopg2 import OperationalError
 from decorators import login_required
 from utils import (
@@ -20,6 +20,9 @@ from utils import (
     buscar_transacoes_recentes,
     calcular_dados_familia,
     dados_familia_vazios,
+    obter_contexto_familia,
+    buscar_contas_familia,
+    buscar_nomes_bloqueados,
     CATEGORIAS_FAMILIA,
     parse_mes
 )
@@ -57,6 +60,17 @@ def app_dashboard():
     try:
         conn = conectar()
         conn.autocommit = True
+
+        # Defesa extra: conta da família nunca vê o painel pessoal.
+        try:
+            cur_tipo = conn.cursor()
+            cur_tipo.execute("SELECT tipo_conta FROM usuarios WHERE id = %s", (usuario_id,))
+            linha_tipo = cur_tipo.fetchone()
+            if linha_tipo and linha_tipo["tipo_conta"] == "familia":
+                session["tipo_conta"] = "familia"
+                return redirect(url_for("familia.pagina"))
+        except Exception:
+            pass  # banco sem a coluna tipo_conta: só existem contas pessoais
 
         dados = calcular_dados_dashboard(usuario_id, mes, conn=conn)
         categorias = buscar_categorias(usuario_id, conn=conn) or []
@@ -96,8 +110,17 @@ def app_dashboard():
             )
             movimentacoes_metas = {}
 
+        familia_contas = []
+        familia_nomes_bloqueados = []
         try:
-            familia = calcular_dados_familia(usuario_id, mes, conn=conn)
+            contexto_familia = obter_contexto_familia(usuario_id, conn.cursor())
+            if contexto_familia and contexto_familia["familia_id"]:
+                familia = calcular_dados_familia(contexto_familia["familia_id"], mes, conn=conn)
+                familia_contas = buscar_contas_familia(contexto_familia["familia_id"], conn.cursor())
+                familia_nomes_bloqueados = buscar_nomes_bloqueados(contexto_familia["familia_id"], conn.cursor())
+            else:
+                # Família ainda não criada: ela nasce no primeiro cadastro.
+                familia = dados_familia_vazios(disponivel=True)
         except Exception as e:
             # Antes da migração da área de Família as tabelas não existem;
             # o painel continua funcionando e a seção mostra um aviso.
@@ -172,6 +195,9 @@ def app_dashboard():
         uso_categorias=uso_categorias,
         movimentacoes_metas=movimentacoes_metas,
         familia=familia,
+        familia_dono=True,
+        familia_contas=familia_contas,
+        familia_nomes_bloqueados=familia_nomes_bloqueados,
         categorias_familia=CATEGORIAS_FAMILIA,
         mes=mes,
         mes_referencia=mes or date.today().strftime("%Y-%m"),
