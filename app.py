@@ -59,6 +59,30 @@ app.register_blueprint(legal_bp)
 app.register_blueprint(familia_bp)
 
 
+# Contas da família só acessam a área de Família.
+ENDPOINTS_CONTA_FAMILIA = {
+    "static",
+    "home",
+    "auth.logout",
+    "auth.registrar_consentimento",
+    "legal.privacidade",
+    "legal.termos",
+}
+
+
+@app.before_request
+def restringir_conta_familia():
+    if session.get("tipo_conta") != "familia":
+        return None
+    endpoint = request.endpoint or ""
+    if endpoint.startswith("familia.") or endpoint in ENDPOINTS_CONTA_FAMILIA:
+        if endpoint in {"familia.add_conta", "familia.excluir_conta",
+                        "familia.add_nome_bloqueado", "familia.excluir_nome_bloqueado"}:
+            return redirect(url_for("familia.pagina"))
+        return None
+    return redirect(url_for("familia.pagina"))
+
+
 @app.route("/")
 def home():
     return render_template("landing.html")

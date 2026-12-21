@@ -57,7 +57,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function ativarSecao(idSecao) {
-        const idSeguro = secoesValidas.includes(idSecao) ? idSecao : "visao-geral";
+        const padrao = secoesValidas.includes("visao-geral") ? "visao-geral" : secoesValidas[0];
+        const idSeguro = secoesValidas.includes(idSecao) ? idSecao : padrao;
 
         document.querySelectorAll("[data-section]").forEach((secao) => {
             secao.classList.toggle("is-active", secao.dataset.section === idSeguro);

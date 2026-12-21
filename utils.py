@@ -1034,13 +1034,13 @@ def dados_familia_vazios(disponivel=False):
     }
 
 
-def calcular_dados_familia(usuario_id, mes, conn=None):
+def calcular_dados_familia(familia_id, mes, conn=None):
     """
     Resumo da família no mês: renda, despesas, saldo, despesas por categoria,
     contribuição de cada membro (com a parte proporcional à renda) e
     recorrentes do mês anterior que ainda não foram repetidos.
 
-    Toda consulta é filtrada por usuario_id.
+    Toda consulta é filtrada por familia_id.
     """
     inicio, fim = intervalo_mes(mes)
     inicio_anterior = adicionar_meses(inicio, -1)
@@ -1053,9 +1053,9 @@ def calcular_dados_familia(usuario_id, mes, conn=None):
         cur.execute("""
             SELECT id, nome, parentesco
             FROM familia_membros
-            WHERE usuario_id = %s
+            WHERE familia_id = %s
             ORDER BY LOWER(nome)
-        """, (usuario_id,))
+        """, (familia_id,))
         membros = cur.fetchall()
 
         cur.execute("""
@@ -1072,40 +1072,40 @@ def calcular_dados_familia(usuario_id, mes, conn=None):
             FROM familia_lancamentos l
             LEFT JOIN familia_membros m
               ON m.id = l.membro_id
-             AND m.usuario_id = l.usuario_id
-            WHERE l.usuario_id = %s
+             AND m.familia_id = l.familia_id
+            WHERE l.familia_id = %s
               AND l.data >= %s
               AND l.data < %s
             ORDER BY l.data DESC, l.id DESC
-        """, (usuario_id, inicio, fim))
+        """, (familia_id, inicio, fim))
         lancamentos = cur.fetchall()
 
         cur.execute("""
             SELECT COALESCE(SUM(valor), 0) AS total
             FROM familia_lancamentos
-            WHERE usuario_id = %s
+            WHERE familia_id = %s
               AND tipo = 'despesa'
               AND data >= %s
               AND data < %s
-        """, (usuario_id, inicio_anterior, inicio))
+        """, (familia_id, inicio_anterior, inicio))
         despesas_mes_anterior = float(cur.fetchone()["total"] or 0)
 
         cur.execute("""
             SELECT COUNT(*) AS quantidade
             FROM familia_lancamentos a
-            WHERE a.usuario_id = %s
+            WHERE a.familia_id = %s
               AND a.recorrente = TRUE
               AND a.data >= %s
               AND a.data < %s
               AND NOT EXISTS (
                   SELECT 1
                   FROM familia_lancamentos b
-                  WHERE b.usuario_id = a.usuario_id
+                  WHERE b.familia_id = a.familia_id
                     AND b.data >= %s
                     AND b.data < %s
                     AND COALESCE(b.origem_id, b.id) = COALESCE(a.origem_id, a.id)
               )
-        """, (usuario_id, inicio_anterior, inicio, inicio, fim))
+        """, (familia_id, inicio_anterior, inicio, inicio, fim))
         recorrentes_pendentes = int(cur.fetchone()["quantidade"] or 0)
     finally:
         if fechar_conn:
@@ -1188,3 +1188,89 @@ def calcular_dados_familia(usuario_id, mes, conn=None):
         "variacao_despesas": variacao_despesas,
         "recorrentes_pendentes": recorrentes_pendentes,
     }
+
+
+def normalizar_nome(texto):
+    """Minúsculas, sem acentos e com espaços simples, para comparar nomes."""
+    import unicodedata
+    texto = unicodedata.normalize("NFKD", texto or "")
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    texto = re.sub(r"[^a-z0-9 ]", " ", texto.lower())
+    return " ".join(texto.split())
+
+
+def variantes_nome_bloqueado(nome_normalizado):
+    """
+    Formas de um nome bloqueado que contam como o nome: o nome completo e,
+    quando ele tem dois ou mais nomes, os dois primeiros juntos
+    (extratos de Pix costumam cortar o nome).
+    """
+    partes = nome_normalizado.split()
+    variantes = {nome_normalizado}
+    if len(partes) >= 2:
+        variantes.add(" ".join(partes[:2]))
+    return variantes
+
+
+def texto_tem_nome_bloqueado(texto, nomes_normalizados):
+    alvo = f" {normalizar_nome(texto)} "
+    for nome in nomes_normalizados:
+        for variante in variantes_nome_bloqueado(nome):
+            if variante and f" {variante} " in alvo:
+                return True
+    return False
+
+
+def obter_contexto_familia(usuario_id, cur, criar=False):
+    """
+    Devolve {"familia_id", "dono", "tipo_conta"} do usuário logado.
+    Conta pessoal: a família de que ela é dona (criada se criar=True).
+    Conta da família: a família ligada à conta. Nunca é dona.
+    """
+    cur.execute("""
+        SELECT tipo_conta, familia_id
+        FROM usuarios
+        WHERE id = %s
+    """, (usuario_id,))
+    usuario = cur.fetchone()
+    if not usuario:
+        return None
+
+    if usuario["tipo_conta"] == "familia":
+        return {"familia_id": usuario["familia_id"], "dono": False, "tipo_conta": "familia"}
+
+    cur.execute("SELECT id FROM familias WHERE dono_usuario_id = %s", (usuario_id,))
+    familia = cur.fetchone()
+    if not familia and criar:
+        cur.execute("""
+            INSERT INTO familias (dono_usuario_id)
+            VALUES (%s)
+            ON CONFLICT (dono_usuario_id) DO UPDATE SET dono_usuario_id = EXCLUDED.dono_usuario_id
+            RETURNING id
+        """, (usuario_id,))
+        familia = cur.fetchone()
+    return {
+        "familia_id": familia["id"] if familia else None,
+        "dono": True,
+        "tipo_conta": "pessoal",
+    }
+
+
+def buscar_nomes_bloqueados(familia_id, cur):
+    cur.execute("""
+        SELECT id, nome, nome_normalizado
+        FROM familia_nomes_bloqueados
+        WHERE familia_id = %s
+        ORDER BY nome
+    """, (familia_id,))
+    return cur.fetchall()
+
+
+def buscar_contas_familia(familia_id, cur):
+    cur.execute("""
+        SELECT id, nome, email, created_at
+        FROM usuarios
+        WHERE familia_id = %s AND tipo_conta = 'familia'
+        ORDER BY nome
+    """, (familia_id,))
+    return cur.fetchall()

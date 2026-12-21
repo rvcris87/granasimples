@@ -111,3 +111,15 @@
         min-height: 40px;
     }
 }
+
+/* Página própria das contas da família (sem a barra lateral do painel pessoal). */
+.familia-topbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.familia-page .dashboard-main {
+    padding-bottom: 32px;
+}
