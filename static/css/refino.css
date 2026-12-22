@@ -2250,3 +2250,32 @@ summary.meta-menu-btn::-webkit-details-marker {
         stroke-dashoffset: 0;
     }
 }
+
+/* ---------------------------------------------------------------------------
+ * Listas de opções (select): o navegador desenha a lista com as cores do tema
+ * ------------------------------------------------------------------------- */
+
+:root {
+    color-scheme: light;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+select option,
+select optgroup {
+    background-color: var(--surface);
+    color: var(--text);
+    text-align: left;
+}
+
+.grupo-ajustes .campo select option {
+    color: var(--text);
+}
+
+[data-theme="dark"] select option,
+[data-theme="dark"] select optgroup {
+    background-color: #2c2c2e;
+    color: #ffffff;
+}
