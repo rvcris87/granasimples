@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GranaSimples - Controle seu dinheiro sem complicação</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 {% include '_pwa_head.html' %}
 </head>
@@ -29,12 +28,12 @@
 
         <div class="landing-actions">
             <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">
-                <i class="fa-solid fa-moon theme-icon-moon"></i>
-                <i class="fa-solid fa-sun theme-icon-sun"></i>
+                <svg class="icone theme-icon-moon" aria-hidden="true"><use href="{{ icones_url }}#moon"></use></svg>
+                <svg class="icone theme-icon-sun" aria-hidden="true"><use href="{{ icones_url }}#sun"></use></svg>
             </button>
             <a href="{{ url_for('auth.register') }}" class="btn">Criar conta</a>
             <button class="mobile-nav-toggle" type="button" data-mobile-nav-toggle aria-label="Abrir menu" aria-expanded="false">
-                <i class="fa-solid fa-bars"></i>
+                <svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#menu"></use></svg>
             </button>
         </div>
     </header>
@@ -42,7 +41,7 @@
     <main id="inicio" class="hero">
         <section class="hero-text">
             <span class="hero-badge">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sparkles"></use></svg>
                 Produto financeiro simples, visual e inteligente
             </span>
             <h1>Controle seu dinheiro sem complicação.</h1>
@@ -54,9 +53,9 @@
             </div>
 
             <ul class="hero-proof">
-                <li><i class="fa-solid fa-check"></i> Dashboard claro</li>
-                <li><i class="fa-solid fa-check"></i> Metas acompanháveis</li>
-                <li><i class="fa-solid fa-check"></i> Insights úteis</li>
+                <li><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#check"></use></svg> Dashboard claro</li>
+                <li><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#check"></use></svg> Metas acompanháveis</li>
+                <li><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#check"></use></svg> Insights úteis</li>
             </ul>
         </section>
 
@@ -128,42 +127,42 @@
 
         <div class="feature-grid">
             <article class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                <div class="feature-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#arrow-left-right"></use></svg></div>
                 <span>Fluxo</span>
                 <h3>Controle de entradas e saídas</h3>
                 <p>Registre movimentações, entenda o saldo e acompanhe o mês com clareza.</p>
             </article>
 
             <article class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-tags"></i></div>
+                <div class="feature-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#tags"></use></svg></div>
                 <span>Organização</span>
                 <h3>Categorias inteligentes</h3>
                 <p>Separe receitas e despesas para enxergar onde seu dinheiro está indo.</p>
             </article>
 
             <article class="feature-card" id="metas">
-                <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+                <div class="feature-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#target"></use></svg></div>
                 <span>Planejamento</span>
                 <h3>Metas financeiras</h3>
                 <p>Acompanhe progresso, valores guardados e próximos passos sem planilhas confusas.</p>
             </article>
 
             <article class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-rotate"></i></div>
+                <div class="feature-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#refresh-cw"></use></svg></div>
                 <span>Recorrência</span>
                 <h3>Gastos fixos</h3>
                 <p>Visualize contas recorrentes, vencimentos e impacto no orçamento mensal.</p>
             </article>
 
             <article class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="feature-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#chart-line"></use></svg></div>
                 <span>Relatórios</span>
                 <h3>Relatórios visuais</h3>
                 <p>Gráficos de entradas, saídas, categorias e tendência para decisões melhores.</p>
             </article>
 
             <article class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="feature-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sparkles"></use></svg></div>
                 <span>Clareza</span>
                 <h3>Insights financeiros</h3>
                 <p>Alertas simples para perceber mudanças de comportamento e evitar surpresas.</p>

@@ -9,7 +9,7 @@
     {% if not familia.disponivel %}
     <section class="painel-card">
         <div class="vazio estado-vazio">
-            <i class="fa-solid fa-people-roof"></i>
+            <svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#users"></use></svg>
             <p>A área de Família ainda não está ativa neste banco. Rode a migração <strong>MIGRACAO_20261221_FAMILIA.sql</strong> para começar.</p>
         </div>
     </section>
@@ -61,16 +61,14 @@
                     <h2>Novo lançamento</h2>
                     <p>Renda ou despesa da casa, separada das suas finanças pessoais.</p>
                 </div>
-                <span class="card-icon"><i class="fa-solid fa-plus"></i></span>
+                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#plus"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_lancamento') }}" class="form-stack">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                <div class="form-row">
+                <div class="grupo-ajustes">
                     <label class="campo"><span>Descrição</span><input type="text" name="descricao" placeholder="Descrição (ex.: aluguel, salário)" maxlength="120" required></label>
                     <label class="campo"><span>Valor (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor" placeholder="0,00" required></label>
-                </div>
-                <div class="form-row">
                     <label class="campo"><span>Tipo</span><select name="tipo" id="familia_tipo" required>
                         <option value="">Tipo</option>
                         <option value="renda">Renda</option>
@@ -84,8 +82,6 @@
                         {% endfor %}
                         {% endfor %}
                     </select></label>
-                </div>
-                <div class="form-row">
                     <label class="campo"><span>Quem recebeu ou pagou</span><select name="membro_id">
                         <option value="">Família (geral)</option>
                         {% for m in familia.membros %}
@@ -108,12 +104,12 @@
                     <h2>Membros da família</h2>
                     <p>Quem recebe ou paga as contas da casa.</p>
                 </div>
-                <span class="card-icon"><i class="fa-solid fa-people-roof"></i></span>
+                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#users"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_membro') }}" class="form-stack">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                <div class="form-row">
+                <div class="grupo-ajustes">
                     <label class="campo"><span>Nome</span><input type="text" name="nome" placeholder="Nome" maxlength="80" required></label>
                     <label class="campo"><span>Parentesco (opcional)</span><input type="text" name="parentesco" placeholder="Parentesco (opcional)" maxlength="40"></label>
                 </div>
@@ -130,7 +126,7 @@
                     <form method="POST" action="{{ url_for('familia.excluir_membro', membro_id=m.id) }}" data-confirm-form>
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                        <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Remover {{ m.nome }} da família? Os lançamentos continuam, como da família em geral." title="Remover"><i class="fa-solid fa-trash"></i></button>
+                        <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Remover {{ m.nome }} da família? Os lançamentos continuam, como da família em geral." title="Remover"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
                     </form>
                 </div>
                 {% endfor %}
@@ -147,7 +143,7 @@
                 <h2>Para onde vai o dinheiro da casa</h2>
                 <p>Despesas por categoria e quanto cada um contribui.</p>
             </div>
-            <span class="card-icon"><i class="fa-solid fa-chart-simple"></i></span>
+            <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#chart-column"></use></svg></span>
         </div>
         <div class="graficos-grid-interno">
             <div class="grafico-box">
@@ -205,7 +201,7 @@
             {% for l in familia.lancamentos %}
             <article class="transacao-card">
                 <div class="transacao-card-topo">
-                    <p class="transacao-data">{{ l.data.strftime('%d/%m/%Y') }}{% if l.recorrente %} · <i class="fa-solid fa-rotate" title="Recorrente"></i> recorrente{% endif %}</p>
+                    <p class="transacao-data">{{ l.data.strftime('%d/%m/%Y') }}{% if l.recorrente %} · <svg class="icone" role="img"><title>Recorrente</title><use href="{{ icones_url }}#refresh-cw"></use></svg> recorrente{% endif %}</p>
                     <span class="badge {% if l.tipo == 'renda' %}badge-entrada{% else %}badge-saida{% endif %}">{{ "Renda" if l.tipo == "renda" else "Despesa" }}</span>
                 </div>
                 <div class="transacao-descricao">{{ l.descricao }}</div>
@@ -216,7 +212,7 @@
                         <form method="POST" action="{{ url_for('familia.excluir_lancamento', lancamento_id=l.id) }}" data-confirm-form>
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                            <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Excluir este lançamento da família?" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                            <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Excluir este lançamento da família?" title="Excluir"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
                         </form>
                     </div>
                 </div>
@@ -225,7 +221,7 @@
         </div>
         {% else %}
         <div class="vazio estado-vazio">
-            <i class="fa-solid fa-house-chimney-user"></i>
+            <svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#house-heart"></use></svg>
             <p>Nenhum lançamento da família neste mês. Use o formulário acima para registrar o primeiro.</p>
         </div>
         {% endif %}
@@ -239,16 +235,14 @@
                     <h2>Acesso da família</h2>
                     <p>Quem entra com esse acesso vê e lança só as finanças da família. As suas finanças pessoais ficam fora.</p>
                 </div>
-                <span class="card-icon"><i class="fa-solid fa-key"></i></span>
+                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#key-round"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_conta') }}" class="form-stack" autocomplete="off">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                <div class="form-row">
+                <div class="grupo-ajustes">
                     <label class="campo"><span>Nome do acesso</span><input type="text" name="nome" placeholder="Nome do acesso (ex.: Família Vieira)" maxlength="80" required></label>
                     <label class="campo"><span>Email para entrar</span><input type="email" name="email" placeholder="Email para entrar" autocomplete="off" required></label>
-                </div>
-                <div class="form-row">
                     <label class="campo"><span>Senha</span><input type="password" name="senha" placeholder="Senha (mín. 8 caracteres)" minlength="8" autocomplete="new-password" required></label>
                     <label class="campo"><span>Repita a senha</span><input type="password" name="confirmar_senha" placeholder="Repita a senha" minlength="8" autocomplete="new-password" required></label>
                 </div>
@@ -265,7 +259,7 @@
                     <form method="POST" action="{{ url_for('familia.excluir_conta', conta_id=c.id) }}" data-confirm-form>
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                        <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Remover o acesso {{ c.email }}? Os lançamentos feitos por ele continuam na família." title="Remover acesso"><i class="fa-solid fa-trash"></i></button>
+                        <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Remover o acesso {{ c.email }}? Os lançamentos feitos por ele continuam na família." title="Remover acesso"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
                     </form>
                 </div>
                 {% endfor %}
@@ -281,12 +275,14 @@
                     <h2>Nunca entram na família</h2>
                     <p>Lançamentos com esses nomes são recusados na família e ficam só nas suas finanças. Quem usa o acesso da família não vê esta lista.</p>
                 </div>
-                <span class="card-icon"><i class="fa-solid fa-ban"></i></span>
+                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#ban"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_nome_bloqueado') }}" class="form-stack">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                <label class="campo"><span>Nome completo</span><input type="text" name="nome" placeholder="Nome completo" maxlength="120" required></label>
+                <div class="grupo-ajustes">
+                    <label class="campo"><span>Nome completo</span><input type="text" name="nome" placeholder="Nome completo" maxlength="120" required></label>
+                </div>
                 <button class="btn btn-secundario" type="submit">Bloquear nome</button>
             </form>
             {% if familia_nomes_bloqueados %}
@@ -297,7 +293,7 @@
                     <form method="POST" action="{{ url_for('familia.excluir_nome_bloqueado', bloqueio_id=b.id) }}" data-confirm-form>
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                        <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Tirar {{ b.nome }} da lista? Lançamentos com esse nome voltam a poder entrar na família." title="Tirar da lista"><i class="fa-solid fa-trash"></i></button>
+                        <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Tirar {{ b.nome }} da lista? Lançamentos com esse nome voltam a poder entrar na família." title="Tirar da lista"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
                     </form>
                 </div>
                 {% endfor %}
