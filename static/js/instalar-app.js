@@ -51,17 +51,27 @@
 
   if (jaInstalado() || dispensadoRecentemente()) return;
 
+  // Só dentro do app (depois de entrar), nunca na página inicial nem nas
+  // telas de entrar e criar conta. E só depois de a pessoa usar um pouco.
+  var dentroDoApp = document.documentElement.dataset.paginaApp === "1" ||
+    (document.body && document.body.classList.contains("dashboard-page"));
+  if (!dentroDoApp) return;
+  var ESPERA_MS = 20000;
+
   window.addEventListener("beforeinstallprompt", function (evento) {
     evento.preventDefault();
     var pedido = evento;
-    var aviso = criarAviso("Abra direto da tela inicial, como um app.", true);
-    aviso.querySelector(".aviso-instalar-sim").addEventListener("click", function () {
-      fechar(aviso);
-      pedido.prompt();
-      pedido.userChoice.then(function (escolha) {
-        if (escolha.outcome !== "accepted") dispensar();
+    setTimeout(function () {
+      if (document.querySelector(".aviso-instalar")) return;
+      var aviso = criarAviso("Abra direto da tela inicial, como um app.", true);
+      aviso.querySelector(".aviso-instalar-sim").addEventListener("click", function () {
+        fechar(aviso);
+        pedido.prompt();
+        pedido.userChoice.then(function (escolha) {
+          if (escolha.outcome !== "accepted") dispensar();
+        });
       });
-    });
+    }, ESPERA_MS);
   });
 
   window.addEventListener("appinstalled", function () {
@@ -73,7 +83,9 @@
   var ehIphone = /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios/i.test(ua);
   if (ehIphone) {
     window.addEventListener("load", function () {
-      criarAviso("No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.", false);
+      setTimeout(function () {
+        criarAviso("No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.", false);
+      }, ESPERA_MS);
     });
   }
 })();

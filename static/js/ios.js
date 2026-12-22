@@ -165,6 +165,15 @@
                 }
             };
             botao.addEventListener("click", () => definir(form.hidden));
+            // No celular os botões da linha ficam escondidos: tocar na linha abre a edição.
+            const cartao = botao.closest(".transacao-card");
+            if (cartao) {
+                cartao.addEventListener("click", (e) => {
+                    if (!window.matchMedia("(max-width: 600px)").matches) return;
+                    if (e.target.closest("form, button, a, input, select, label")) return;
+                    definir(form.hidden);
+                });
+            }
             const cancelar = form.querySelector("[data-cancelar-edicao]");
             if (cancelar) {
                 cancelar.addEventListener("click", () => {

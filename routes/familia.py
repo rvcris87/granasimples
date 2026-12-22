@@ -411,7 +411,7 @@ def add_conta():
     if not nome_valido(nome) or len(nome) > LIMITE_NOME:
         return voltar_familia("Informe um nome de 2 a 80 caracteres para o acesso.", "erro")
     if not email_valido(email):
-        return voltar_familia("Digite um email válido para o acesso da família.", "erro")
+        return voltar_familia("Digite um e-mail válido para o acesso da família.", "erro")
     if not senha_valida(senha):
         return voltar_familia("A senha do acesso da família deve ter pelo menos 8 caracteres.", "erro")
     if senha != confirmar_senha:

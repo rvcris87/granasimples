@@ -4,7 +4,7 @@
 <div class="grafico-saldo{% if compacto %} is-compacto{% endif %}" id="{{ id }}" data-grafico-saldo data-periodo="3M" data-serie='{{ serie | tojson }}'>
     <div class="grafico-cabecalho">
         <div class="grafico-cotacao">
-            <p class="grafico-titulo">Saldo acumulado</p>
+            <p class="grafico-titulo">Total guardado até hoje</p>
             <p class="grafico-valor" data-grafico-valor>{{ (serie[-1][1] if serie else 0)|brl }}</p>
             <p class="grafico-variacao-linha"><span data-grafico-variacao></span> <span class="grafico-data" data-grafico-data></span></p>
         </div>
@@ -22,14 +22,20 @@
 {% endmacro %}
 
 {% macro barras_categorias(labels, valores, vazio_texto="Nenhum gasto por categoria neste período.", limite=8) %}
-{% set pares = [] %}
-{% for i in range(labels|length) %}{% if valores[i] and valores[i] > 0 %}{% set _ = pares.append((labels[i], valores[i]|float)) %}{% endif %}{% endfor %}
-{% set pares = pares|sort(attribute='1', reverse=true) %}
-{% if pares %}
-    {% set total = pares|sum(attribute='1') %}
-    {% set maior = pares[0][1] %}
-    {% set visiveis = pares[:limite] %}
-    {% set resto = pares[limite:]|sum(attribute='1') %}
+{% set normais = [] %}
+{% set outros = [] %}
+{% for i in range(labels|length) %}{% if valores[i] and valores[i] > 0 %}
+    {% if (labels[i] or '')|lower in ['outros', 'outras'] %}{% set _ = outros.append(valores[i]|float) %}{% else %}{% set _ = normais.append((labels[i], valores[i]|float)) %}{% endif %}
+{% endif %}{% endfor %}
+{% set normais = normais|sort(attribute='1', reverse=true) %}
+{# Uma categoria sozinha sobrando aparece com o próprio nome, sem virar "Outros". #}
+{% set corte = limite + 1 if (normais|length == limite + 1 and not outros) else limite %}
+{% set visiveis = normais[:corte] %}
+{% set resto = (normais[corte:]|sum(attribute='1')) + (outros|sum) %}
+{% if visiveis or resto > 0 %}
+    {% set total = (visiveis|sum(attribute='1')) + resto %}
+    {% set maior_visivel = visiveis[0][1] if visiveis else 0 %}
+    {% set maior = maior_visivel if maior_visivel > resto else resto %}
     <ol class="barras-categorias">
         {% for nome, valor in visiveis %}
         <li class="barra-linha{% if loop.first %} is-maior{% endif %}">
@@ -41,12 +47,12 @@
         </li>
         {% endfor %}
         {% if resto > 0 %}
-        <li class="barra-linha">
+        <li class="barra-linha barra-outros">
             <div class="barra-texto">
-                <span class="barra-nome">Outras ({{ pares|length - limite }})</span>
+                <span class="barra-nome">Outros</span>
                 <span class="barra-valor">{{ resto|brl }} <small>{{ (resto / total * 100)|pct(0) }}</small></span>
             </div>
-            <div class="barra-trilho" aria-hidden="true"><span class="barra-preenchida" style="width: {{ '%.1f'|format(resto / maior * 100 if resto < maior else 100) }}%"></span></div>
+            <div class="barra-trilho" aria-hidden="true"><span class="barra-preenchida" style="width: {{ '%.1f'|format(resto / maior * 100) }}%"></span></div>
         </li>
         {% endif %}
     </ol>

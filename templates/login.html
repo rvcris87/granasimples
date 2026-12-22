@@ -17,8 +17,8 @@
             <span>GranaSimples</span>
         </a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">
-            <span class="theme-icon-moon">☾</span>
-            <span class="theme-icon-sun">☀</span>
+            <svg class="icone theme-icon-moon" aria-hidden="true"><use href="{{ icones_url }}#moon"></use></svg>
+            <svg class="icone theme-icon-sun" aria-hidden="true"><use href="{{ icones_url }}#sun"></use></svg>
         </button>
     </div>
 
@@ -31,8 +31,8 @@
         <input type='hidden' name="csrf_token" value="{{ csrf_token() }}">
        
         <label class="auth-field">
-            <span>Email</span>
-            <input type="email" name="email" placeholder="seu@email.com" value="{{ email or '' }}" autocomplete="email" required autofocus>
+            <span>E-mail</span>
+            <input type="email" name="email" placeholder="seu@email.com" value="{{ email or '' }}" autocomplete="email" required data-foco-inicial>
         </label>
 
         <label class="auth-field">

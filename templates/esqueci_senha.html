@@ -17,25 +17,25 @@
             <span>GranaSimples</span>
         </a>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">
-            <span class="theme-icon-moon">☾</span>
-            <span class="theme-icon-sun">☀</span>
+            <svg class="icone theme-icon-moon" aria-hidden="true"><use href="{{ icones_url }}#moon"></use></svg>
+            <svg class="icone theme-icon-sun" aria-hidden="true"><use href="{{ icones_url }}#sun"></use></svg>
         </button>
     </div>
 
     <h1>Esqueci a senha</h1>
     {% if enviado %}
-        <p>Se esse email tiver uma conta no GranaSimples, mandamos um link para criar uma senha nova. Ele vale por 1 hora e funciona uma vez só.</p>
+        <p>Se esse e-mail tiver uma conta no GranaSimples, mandamos um link para criar uma senha nova. Ele vale por 1 hora e funciona uma vez só.</p>
         <p>Não chegou? Olhe a caixa de spam ou peça de novo daqui a alguns minutos.</p>
     {% else %}
-        <p>Digite o email da sua conta. Vamos mandar um link para você criar uma senha nova.</p>
+        <p>Digite o e-mail da sua conta. Vamos mandar um link para você criar uma senha nova.</p>
 
         {% include '_avisos_auth.html' %}
 
         <form method="POST" action="{{ url_for('auth.esqueci_senha') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label class="auth-field">
-                <span>Email</span>
-                <input type="email" name="email" placeholder="seu@email.com" value="{{ email or '' }}" autocomplete="email" required autofocus>
+                <span>E-mail</span>
+                <input type="email" name="email" placeholder="seu@email.com" value="{{ email or '' }}" autocomplete="email" required data-foco-inicial>
             </label>
             <button type="submit" class="btn">Enviar link</button>
         </form>

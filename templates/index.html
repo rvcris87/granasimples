@@ -158,9 +158,9 @@
                 </div>
 
                 <div class="topbar-actions">
-                    <form method="GET" action="{{ url_for('dashboard.app_dashboard') }}" class="topbar-filter">
-                        <input type="month" name="mes" value="{{ mes }}" aria-label="Filtrar por mês">
-                        <button class="btn" type="submit"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#funnel"></use></svg> Filtrar</button>
+                    <form method="GET" action="{{ url_for('dashboard.app_dashboard') }}" class="topbar-filter" data-mes-automatico>
+                        <input type="month" name="mes" value="{{ mes }}" aria-label="Escolher o mês">
+                        <button class="btn btn-secundario" type="submit" data-mes-botao>Ver mês</button>
                     </form>
                 </div>
             </header>
@@ -183,26 +183,26 @@
 
                         <div class="saldo-calculo">
                             <div class="saldo-calculo-linha">
-                                <div class="saldo-calculo-label">Acumulado histórico:</div>
+                                <div class="saldo-calculo-label">Total guardado até hoje</div>
                                 <div class="saldo-calculo-valor">{{ (saldo_global or 0)|brl }}</div>
                             </div>
                             <div class="saldo-calculo-linha">
-                                <div class="saldo-calculo-label is-muted">Reservado em metas:</div>
+                                <div class="saldo-calculo-label is-muted">Separado para metas</div>
                                 <div class="saldo-calculo-valor is-muted">− {{ (reservado_metas or 0)|brl }}</div>
                             </div>
                         </div>
 
                         {% if saldo_disponivel < 0 %}
-                        <small class="saldo-alerta-negativo"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#triangle-alert"></use></svg> Reservas excedem o saldo histórico acumulado.</small>
+                        <small class="saldo-alerta-negativo"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#triangle-alert"></use></svg> Você separou para metas mais do que tem guardado.</small>
                         {% else %}
-                        <small>Histórico acumulado menos o total reservado em metas.</small>
+                        <small>É o que você pode usar: tudo o que tem guardado, menos o que separou para metas.</small>
                         {% endif %}
                     </article>
 
                     <article class="finance-card meta-card">
                         <span>Resultado do mês</span>
                         <strong class="{% if resultado_mes < 0 %}saida{% endif %}">{{ (resultado_mes or 0)|brl }}</strong>
-                        <small>{{ mes|mes_extenso if mes else "Mês atual" }}</small>
+                        <small>Entradas menos saídas</small>
                     </article>
 
                     <article class="finance-card entrada-card">
@@ -241,7 +241,7 @@
                     <article class="insight-item">
                         <strong>Família:</strong>
                         renda de {{ (familia.total_renda)|brl }}, despesas de {{ (familia.total_despesas)|brl }} e saldo de {{ (familia.saldo)|brl }} no mês.
-                        <a href="#familia" data-section-link="familia">Ver família</a>
+                        <a href="#familia" data-section-link="familia" class="link-texto">Ver família</a>
                     </article>
                     {% endif %}
                 </section>
@@ -279,7 +279,10 @@
                             {% endfor %}
                         </div>
                         {% else %}
-                        <p class="vazio">Nenhuma transação cadastrada ainda.</p>
+                        <div class="vazio estado-vazio estado-vazio-curto">
+                            <p>Nenhuma transação ainda.</p>
+                            <a href="#transacoes" class="btn" data-abrir-lancamento>Lançar a primeira</a>
+                        </div>
                         {% endif %}
                     </section>
                 </div>
@@ -287,18 +290,13 @@
                 <section class="inteligencia-section">
                     <div class="inteligencia-header">
                         <div>
-                            <h2>Alertas e inteligência financeira</h2>
-                            <p>Leitura rápida para entender comportamento, riscos e oportunidades.</p>
+                            <h2>Comparação com o mês anterior</h2>
+                            <p>Como os seus gastos mudaram de um mês para o outro.</p>
                         </div>
                         <span class="inteligencia-badge"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sparkles"></use></svg></span>
                     </div>
 
                     <div class="inteligencia-grid">
-                        <article class="inteligencia-card">
-                            <span>Gasto atual</span>
-                            <strong>{{ (inteligencia.total_gastos_mes_atual or 0)|brl }}</strong>
-                            <p>Você gastou esse valor no mês selecionado.</p>
-                        </article>
                         <article class="inteligencia-card">
                             <span>Mês anterior</span>
                             <strong>{{ (inteligencia.total_gastos_mes_anterior or 0)|brl }}</strong>
@@ -313,11 +311,6 @@
                             <span>Maior categoria</span>
                             <strong>{{ inteligencia.maior_categoria or "Sem dados" }}</strong>
                             <p>{% if inteligencia.maior_categoria %}{{ (inteligencia.valor_maior_categoria or 0)|brl }} concentrados aqui.{% else %}Registre saídas para revelar esse dado.{% endif %}</p>
-                        </article>
-                        <article class="inteligencia-card alerta-{{ inteligencia.status_comparacao or 'neutro' }}">
-                            <span>Status</span>
-                            <strong>{% if inteligencia.status_comparacao == "positivo" %}Boa evolução{% elif inteligencia.status_comparacao == "negativo" %}Atenção aos gastos{% else %}Acompanhamento{% endif %}</strong>
-                            <p>{{ inteligencia.alerta_gastos }}</p>
                         </article>
                     </div>
                 </section>
@@ -337,7 +330,6 @@
                                 <h2>Nova transação</h2>
                                 <p>Registre entradas, saídas e vincule categorias ao lançamento.</p>
                             </div>
-                            <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#plus"></use></svg></span>
                         </div>
                         <form method="POST" action="{{ url_for('transacoes.add_transacao') }}" class="form-stack">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -345,12 +337,11 @@
                                 <label class="campo"><span>Descrição</span><input type="text" name="descricao" placeholder="Ex.: mercado" required></label>
                                 <label class="campo"><span>Valor (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor" placeholder="0,00" required></label>
                                 <label class="campo"><span>Tipo</span><select name="tipo" id="tipo" required>
-                                    <option value="">Tipo</option>
+                                    <option value="saida" selected>Saída</option>
                                     <option value="entrada">Entrada</option>
-                                    <option value="saida">Saída</option>
                                 </select></label>
                                 <label class="campo"><span>Categoria</span><select name="categoria_id" id="categoria_id">
-                                    <option value="">Categoria</option>
+                                    <option value="">Sem categoria</option>
                                     {% for c in categorias %}
                                     <option value="{{ c.id }}" data-tipo="{{ c.tipo }}">{{ c.nome }}</option>
                                     {% endfor %}
@@ -371,9 +362,9 @@
                             </div>
                         </div>
                         <div class="transaction-filters">
-                            <input type="search" data-transaction-search placeholder="Buscar por descrição ou categoria" aria-label="Buscar transações">
+                            <input type="search" data-transaction-search placeholder="Buscar" aria-label="Buscar transações">
                             <select data-transaction-type aria-label="Filtrar por tipo">
-                                <option value="">Todos os tipos</option>
+                                <option value="">Todos</option>
                                 <option value="entrada">Entradas</option>
                                 <option value="saida">Saídas</option>
                             </select>
@@ -414,7 +405,7 @@
                                     <form method="POST" action="{{ url_for('transacoes.editar_transacao', transacao_id=t.id) }}" class="transacao-editar" id="editar-transacao-{{ t.id }}" hidden>
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <div class="grupo-ajustes">
-                                            <label class="campo"><span>Descrição</span><input type="text" name="descricao" value="{{ t.descricao or '' }}" placeholder="Descrição" required></label>
+                                            <label class="campo"><span>Descrição</span><input type="text" name="descricao" value="{{ t.descricao or '' }}" required></label>
                                             <label class="campo"><span>Valor (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor" value="{{ t.valor|valor_input }}" placeholder="0,00" required></label>
                                             <label class="campo"><span>Tipo</span><select name="tipo" required>
                                                 <option value="entrada" {% if t.tipo == "entrada" %}selected{% endif %}>Entrada</option>
@@ -429,6 +420,7 @@
                                             <label class="campo"><span>Data</span><input type="date" name="data" value="{{ t.data.strftime('%Y-%m-%d') if t.data else '' }}" required></label>
                                         </div>
                                         <div class="transacao-editar-acoes">
+                                            <button type="submit" form="excluir-transacao-{{ t.id }}" class="btn-link-perigo transacao-editar-excluir">Excluir</button>
                                             <button type="button" class="btn btn-secundario" data-cancelar-edicao>Cancelar</button>
                                             <button type="submit" class="btn">Salvar</button>
                                         </div>
@@ -460,14 +452,13 @@
                             <h2>Cadastro de categorias</h2>
                             <p>Categorias agrupam transações e recorrências. Separar entrada e saída mantém relatórios mais confiáveis.</p>
                         </div>
-                        <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#tags"></use></svg></span>
                     </div>
                     <form method="POST" action="{{ url_for('categorias.add_categoria') }}" class="form-stack">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="grupo-ajustes">
-                            <label class="campo"><span>Nome da categoria</span><input type="text" name="nome" placeholder="Nome da categoria" minlength="2" required></label>
+                            <label class="campo"><span>Nome da categoria</span><input type="text" name="nome" placeholder="Ex.: Mercado" minlength="2" required></label>
                             <label class="campo"><span>Tipo</span><select name="tipo" required>
-                            <option value="">Tipo</option>
+                            <option value="" disabled selected>Escolher</option>
                             <option value="entrada">Entrada</option>
                             <option value="saida">Saída</option>
                         </select></label>
@@ -553,14 +544,14 @@
                 <section class="painel-card">
                     <div class="painel-card-header">
                         <div>
-                            <h2>Minhas reservas</h2>
-                            <p>Transforme metas em reservas com aporte, retirada e uso de saldo com rastreabilidade.</p>
+                            <h2>Suas metas</h2>
+                            <p>Guarde dinheiro para cada objetivo e veja quanto falta.</p>
                         </div>
                     </div>
                     <form method="POST" action="{{ url_for('metas.add_meta') }}" class="form-criar-meta">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="grupo-ajustes">
-                            <label class="campo"><span>Nome da meta</span><input name="titulo" id="nova-meta-titulo" placeholder="Ex.: reserva de emergência" required></label>
+                            <label class="campo"><span>Nome da meta</span><input name="titulo" id="nova-meta-titulo" placeholder="Ex.: viagem" required></label>
                             <label class="campo"><span>Valor alvo (R$)</span><input name="valor_meta" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required></label>
                         </div>
                         <div class="form-grupo">
@@ -600,18 +591,18 @@
                             <div class="meta-acoes-linha">
                                 <form method="POST" action="{{ url_for('metas.adicionar_valor_meta', meta_id=m.id) }}" class="meta-form-inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input aria-label="Valor para adicionar" name="valor_adicionar" type="text" inputmode="decimal" autocomplete="off" placeholder="Adicionar" required>
-                                    <button class="btn-mini btn-adicionar" type="submit" aria-label="Adicionar valor"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#plus"></use></svg></button>
+                                    <input aria-label="Valor para guardar na meta" name="valor_adicionar" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                                    <button class="btn-mini btn-adicionar" type="submit"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#plus"></use></svg> Guardar</button>
                                 </form>
                                 <form method="POST" action="{{ url_for('metas.retirar_valor_meta', meta_id=m.id) }}" class="meta-form-inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input aria-label="Valor para retirar" name="valor_retirar" type="text" inputmode="decimal" autocomplete="off" placeholder="Retirar" required>
-                                    <button class="btn-mini btn-retirar" type="submit" aria-label="Retirar valor"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#minus"></use></svg></button>
+                                    <input aria-label="Valor para retirar" name="valor_retirar" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                                    <button class="btn-mini btn-retirar" type="submit"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#minus"></use></svg> Retirar</button>
                                 </form>
                                 <form method="POST" action="{{ url_for('metas.usar_saldo_meta', meta_id=m.id) }}" class="meta-form-inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input aria-label="Valor do saldo para guardar" name="valor_usar_saldo" type="text" inputmode="decimal" autocomplete="off" placeholder="Usar saldo" required>
-                                    <button class="btn-mini btn-usar-saldo" type="submit" aria-label="Usar saldo na meta"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#wallet"></use></svg></button>
+                                    <input aria-label="Valor do saldo disponível para levar à meta" name="valor_usar_saldo" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                                    <button class="btn-mini btn-usar-saldo" type="submit"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#wallet"></use></svg> Usar do saldo</button>
                                 </form>
                             </div>
                             {% set historico_meta = movimentacoes_metas_safe.get(m.id, []) %}
@@ -633,8 +624,8 @@
                                     <form method="POST" action="{{ url_for('metas.editar_meta', meta_id=m.id) }}">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <div class="grupo-ajustes">
-                                            <label class="campo"><span>Nome da meta</span><input type="text" name="titulo" value="{{ m.titulo or '' }}" placeholder="Nome da meta" required></label>
-                                            <label class="campo"><span>Valor alvo (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor_meta" value="{{ valor_meta|valor_input }}" placeholder="Valor alvo" required></label>
+                                            <label class="campo"><span>Nome da meta</span><input type="text" name="titulo" value="{{ m.titulo or '' }}" required></label>
+                                            <label class="campo"><span>Valor alvo (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor_meta" value="{{ valor_meta|valor_input }}" placeholder="0,00" required></label>
                                         </div>
                                         <div class="modal-form-group modal-buttons">
                                             <button type="submit" class="btn btn-salvar">Salvar</button>
@@ -674,13 +665,13 @@
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="mes" value="{{ mes_referencia }}">
                             <div class="grupo-ajustes">
-                                <label class="campo"><span>Descrição</span><input type="text" name="descricao" placeholder="Descrição do gasto" required></label>
+                                <label class="campo"><span>Descrição</span><input type="text" name="descricao" placeholder="Ex.: aluguel" required></label>
                                 <label class="campo"><span>Valor (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor" placeholder="0,00" required></label>
                                 <label class="campo"><span>Categoria</span><select name="categoria_id">
-                                <option value="">Categoria (opcional)</option>
+                                <option value="">Sem categoria</option>
                                 {% for c in categorias %}{% if c.tipo == "saida" %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endif %}{% endfor %}
                             </select></label>
-                                <label class="campo"><span>Dia do vencimento</span><input type="number" name="dia_vencimento" min="1" max="31" placeholder="Dia do vencimento" required></label>
+                                <label class="campo"><span>Vence no dia</span><input type="number" name="dia_vencimento" min="1" max="31" placeholder="1 a 31" required></label>
                             </div>
                             
                             
@@ -714,11 +705,11 @@
                         <div class="gasto-fixo-item {% if not gf.ativo %}inativo{% endif %}">
                             <div>
                                 <p><strong>{{ gf.descricao or "Gasto sem descrição" }}</strong></p>
-                                <small>{{ gf.categoria_nome or "Sem categoria" }} · Dia {{ gf.dia_vencimento or "?" }}</small>
+                                <small><span>{{ gf.categoria_nome or "Sem categoria" }}</span> · <span class="sem-quebra">dia {{ gf.dia_vencimento or "?" }}</span></small>
                             </div>
                             <strong>{{ (gf.valor or 0)|brl }}</strong>
                             <span class="badge {% if gf.lancado_mes %}badge-entrada{% else %}badge-saida{% endif %}">
-                                {% if gf.lancado_mes %}Lançado no mês{% else %}Pendente{% endif %}
+                                {% if gf.lancado_mes %}Lançado{% else %}Pendente{% endif %}
                             </span>
                             <div class="gasto-fixo-actions">
                                 <form method="POST" action="{{ url_for('gastos_fixos.toggle_gasto_fixo', gasto_id=gf.id) }}">
@@ -740,19 +731,18 @@
                     {% endif %}
                     {% if mensagem_gastos_fixos %}
                     <div class="gastos-fixos-insights">
-                        <div class="insight-item"><p><strong>Análise de gastos fixos</strong></p><p>{{ mensagem_gastos_fixos }}</p></div>
-                        {% if alertas_gastos_fixos %}{% for alerta in alertas_gastos_fixos %}<div class="insight-item insight-alerta">{{ alerta }}</div>{% endfor %}{% endif %}
+                                                {% if alertas_gastos_fixos %}{% for alerta in alertas_gastos_fixos %}<div class="insight-item insight-alerta">{{ alerta }}</div>{% endfor %}{% endif %}
                         {% if lancamentos_pendentes.possui_pendentes %}
                         <div class="lancamentos-pendentes">
                             <p>{{ lancamentos_pendentes.mensagem }}</p>
                             <form method="POST" action="{{ url_for('gastos_fixos.lancar_gastos_fixos_mes') }}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                                <button type="submit" class="btn btn-lancar">Lançar gastos fixos de {{ mes_referencia }}</button>
+                                <button type="submit" class="btn btn-lancar">Lançar gastos fixos de {{ mes_referencia|mes_extenso|lower }}</button>
                             </form>
                         </div>
                         {% else %}
-                        <div class="lancamentos-ok"><p>Todos os gastos fixos de {{ mes_referencia }} já foram lançados como transações.</p></div>
+                        <div class="lancamentos-ok"><p>Todos os gastos fixos de {{ mes_referencia|mes_extenso|lower }} já foram lançados como transações.</p></div>
                         {% endif %}
                     </div>
                     {% endif %}
@@ -773,7 +763,6 @@
                             <h2>Relatórios visuais</h2>
                             <p>Fluxo financeiro e concentração de gastos por categoria.</p>
                         </div>
-                        <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#chart-column"></use></svg></span>
                     </div>
                     <div class="insight-item insight-comparacao" id="resumo-relatorio">
                         Entradas de {{ (total_entradas or 0)|brl }}, saídas de {{ (total_saidas or 0)|brl }} e saldo de {{ (saldo or 0)|brl }} no período selecionado.
@@ -795,11 +784,10 @@
                             <h2>Análise inteligente</h2>
                             <p>Alertas e leituras para tomar decisões melhores durante o mês.</p>
                         </div>
-                        <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#lightbulb"></use></svg></span>
                     </div>
                     <div class="insights-container">
                         {% if mes and mensagem_comparacao %}<div class="insight-item insight-comparacao">{{ mensagem_comparacao }}</div>{% endif %}
-                        {% if maior_categoria %}<div class="insight-item insight-categoria">Maior gasto: <strong>{{ maior_categoria }}</strong> ({{ (maior_valor)|brl }})</div>{% endif %}
+                        {% set texto_insights = (insights or [])|join(" ") %}{% if maior_categoria and maior_categoria not in texto_insights %}<div class="insight-item insight-categoria">Maior gasto: <strong>{{ maior_categoria }}</strong> ({{ (maior_valor)|brl }})</div>{% endif %}
                         {% if previsao_mensagem %}<div class="insight-item insight-previsao"><strong>{{ previsao_label }}:</strong> {{ previsao_mensagem }}</div>{% endif %}
                         {% if alertas %}<div class="alertas-box">{% for alerta in alertas %}<div class="insight-item insight-alerta">{{ alerta }}</div>{% endfor %}</div>{% endif %}
                         {% if alertas_metas %}<div class="alertas-metas">{% for alerta_meta in alertas_metas %}<div class="insight-item {% if alerta_meta.tipo == 'erro' %}insight-alerta{% else %}insight-aviso{% endif %}">{{ alerta_meta.mensagem }}</div>{% endfor %}</div>{% endif %}
@@ -815,39 +803,75 @@
                         <h2 id="titulo-configuracoes">Configurações</h2>
                     </div>
                 </div>
-                <div class="split-layout">
+                <div class="split-layout configuracoes-grade">
                     <section class="painel-card">
                         <div class="painel-card-header">
                             <div>
                                 <h2>Perfil</h2>
-                                <p>Informações usadas para personalizar o painel.</p>
+                                <p>O nome aparece no topo do painel.</p>
                             </div>
-                            <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#user"></use></svg></span>
                         </div>
-                        <div class="settings-list">
-                            <div><span>Nome</span><strong>{{ nome }}</strong></div>
-                            <div><span>Período ativo</span><strong>{{ mes or "Mês atual" }}</strong></div>
-                        </div>
+                        <form method="POST" action="{{ url_for('auth.alterar_nome') }}" class="form-stack">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="grupo-ajustes">
+                                <label class="campo"><span>Nome</span><input type="text" name="nome" value="{{ nome }}" minlength="2" maxlength="80" autocomplete="name" required></label>
+                            </div>
+                            <button class="btn btn-secundario" type="submit">Salvar nome</button>
+                        </form>
                     </section>
                     <section class="painel-card">
                         <div class="painel-card-header">
                             <div>
                                 <h2>Aparência</h2>
-                                <p>O tema claro/escuro continua salvo no navegador.</p>
+                                <p>Fica salvo neste aparelho.</p>
                             </div>
-                            <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sun-moon"></use></svg></span>
                         </div>
-                        <button class="btn" type="button" data-theme-toggle><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sun-moon"></use></svg> Alternar tema</button>
+                        <div class="alternador alternador-tema" role="group" aria-label="Tema">
+                            <button type="button" data-tema-escolher="light" aria-pressed="true"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sun"></use></svg> Claro</button>
+                            <button type="button" data-tema-escolher="dark" aria-pressed="false"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#moon"></use></svg> Escuro</button>
+                        </div>
                     </section>
                     <section class="painel-card">
                         <div class="painel-card-header">
                             <div>
-                                <h2>Privacidade (LGPD)</h2>
-                                <p>Baixe uma cópia completa de suas informações e histórico financeiro.</p>
+                                <h2>Senha</h2>
+                                <p>Para trocar, digite a senha que você usa hoje.</p>
                             </div>
-                            <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#download"></use></svg></span>
                         </div>
-                        <a href="{{ url_for('auth.exportar_dados') }}" class="btn" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; width:100%; height:38px;"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#download"></use></svg> Exportar meus dados</a>
+                        <form method="POST" action="{{ url_for('auth.trocar_senha') }}" class="form-stack">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="grupo-ajustes">
+                                <label class="campo"><span>Senha atual</span><input type="password" name="senha_atual" autocomplete="current-password" required></label>
+                                <label class="campo"><span>Senha nova</span><input type="password" name="nova_senha" minlength="8" autocomplete="new-password" placeholder="8 ou mais" required></label>
+                                <label class="campo"><span>Repita a nova</span><input type="password" name="confirmar_senha" minlength="8" autocomplete="new-password" required></label>
+                            </div>
+                            <button class="btn btn-secundario" type="submit">Trocar senha</button>
+                        </form>
+                    </section>
+                    <section class="painel-card">
+                        <div class="painel-card-header">
+                            <div>
+                                <h2>Seus dados</h2>
+                                <p>Baixe um arquivo (JSON) com tudo o que está na sua conta: transações, categorias, metas e gastos fixos.</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('auth.exportar_dados') }}" class="btn btn-secundario"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#download"></use></svg> Baixar meus dados</a>
+                        <p class="config-links"><a href="{{ url_for('legal.termos') }}" class="link-texto">Termos de Uso</a> · <a href="{{ url_for('legal.privacidade') }}" class="link-texto">Política de Privacidade</a></p>
+                    </section>
+                    <section class="painel-card zona-perigo">
+                        <div class="painel-card-header">
+                            <div>
+                                <h2>Excluir conta</h2>
+                                <p>Apaga a sua conta e todos os seus lançamentos, metas e categorias. Não dá para desfazer. Se quiser guardar uma cópia, baixe seus dados antes.</p>
+                            </div>
+                        </div>
+                        <form method="POST" action="{{ url_for('auth.excluir_conta') }}" class="form-stack" data-confirm-form>
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="grupo-ajustes">
+                                <label class="campo"><span>Sua senha</span><input type="password" name="senha" autocomplete="current-password" required></label>
+                            </div>
+                            <button class="btn btn-perigo" type="submit" data-confirm-message="Excluir a sua conta e todos os seus dados? Isso não pode ser desfeito.">Excluir minha conta</button>
+                        </form>
                     </section>
                 </div>
             </section>
