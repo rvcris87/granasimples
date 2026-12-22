@@ -42,7 +42,7 @@
     }
 
     function deslizarParaApagar() {
-        const LARGURA = 88;
+        const LARGURA = 160;
         let aberto = null;
 
         const fechar = (item) => {
@@ -117,11 +117,21 @@
                 }
             }, true);
 
-            const acao = item.querySelector(".deslize-acao");
-            if (acao) {
-                acao.addEventListener("click", () => {
+            const apagar = item.querySelector(".deslize-apagar");
+            if (apagar) {
+                apagar.addEventListener("click", () => {
                     // A confirmação vem do formulário; se a pessoa cancelar, a linha volta.
-                    setTimeout(() => fechar(item), 0);
+                    setTimeout(() => {
+                        if (!item.classList.contains("is-saindo")) fechar(item);
+                    }, 0);
+                });
+            }
+            const editar = item.querySelector("[data-deslize-editar]");
+            if (editar) {
+                editar.addEventListener("click", () => {
+                    fechar(item);
+                    const abrir = item.querySelector("[data-alternar-edicao]");
+                    if (abrir && abrir.getAttribute("aria-expanded") !== "true") abrir.click();
                 });
             }
         });

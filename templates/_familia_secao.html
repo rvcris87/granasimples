@@ -200,19 +200,17 @@
         <div class="transacoes-lista">
             {% for l in familia.lancamentos %}
             <article class="transacao-card">
-                <div class="transacao-card-topo">
-                    <p class="transacao-data">{{ l.data.strftime('%d/%m/%Y') }}{% if l.recorrente %} · <svg class="icone" role="img"><title>Recorrente</title><use href="{{ icones_url }}#refresh-cw"></use></svg> recorrente{% endif %}</p>
-                    <span class="badge {% if l.tipo == 'renda' %}badge-entrada{% else %}badge-saida{% endif %}">{{ "Renda" if l.tipo == "renda" else "Despesa" }}</span>
+                <div class="transacao-info">
+                    <div class="transacao-descricao">{{ l.descricao }}</div>
+                    <div class="transacao-meta">{{ l.categoria }} · {{ l.membro_nome or "Família (geral)" }} · <span class="transacao-data">{{ l.data.strftime('%d/%m/%Y') }}{% if l.recorrente %} · <svg class="icone" role="img"><title>Recorrente</title><use href="{{ icones_url }}#refresh-cw"></use></svg> recorrente{% endif %}</span></div>
                 </div>
-                <div class="transacao-descricao">{{ l.descricao }}</div>
-                <div class="transacao-meta">{{ l.categoria }} · {{ l.membro_nome or "Família (geral)" }}</div>
                 <div class="transacao-lado-direito">
-                    <strong class="{% if l.tipo == 'renda' %}entrada{% else %}saida{% endif %}">{% if l.tipo == "renda" %}+{% else %}−{% endif %} {{ (l.valor or 0)|brl }}</strong>
+                    <strong class="transacao-valor {% if l.tipo == 'renda' %}entrada{% else %}saida{% endif %}"><span class="sr-only">{{ "Renda" if l.tipo == "renda" else "Despesa" }}: </span>{% if l.tipo == "renda" %}+{% else %}−{% endif %} {{ (l.valor or 0)|brl }}</strong>
                     <div class="table-actions">
                         <form method="POST" action="{{ url_for('familia.excluir_lancamento', lancamento_id=l.id) }}" data-confirm-form>
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="mes" value="{{ mes_referencia }}">
-                            <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Excluir este lançamento da família?" title="Excluir"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
+                            <button type="submit" class="btn-icon btn-icon-leve btn-icon-danger" data-confirm-message="Excluir este lançamento da família?" aria-label="Excluir lançamento"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
                         </form>
                     </div>
                 </div>

@@ -490,7 +490,28 @@ document.addEventListener("DOMContentLoaded", () => {
                 const mensagem = botao?.dataset.confirmMessage || "Confirmar exclusão?";
                 if (!window.confirm(mensagem)) {
                     event.preventDefault();
+                    return;
                 }
+                // Confirmado: a linha encolhe e some antes de a página recarregar.
+                const linha = form.closest("[data-deslize]") || form.closest(".gasto-fixo-item, .familia-membro-item, .transacao-card");
+                const reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                if (!linha || reduzir || form.dataset.saindo) return;
+                event.preventDefault();
+                form.dataset.saindo = "1";
+                linha.style.height = `${linha.offsetHeight}px`;
+                linha.classList.add("is-saindo");
+                void linha.offsetHeight;
+                linha.style.height = "0px";
+                let enviado = false;
+                const enviar = () => {
+                    if (enviado) return;
+                    enviado = true;
+                    HTMLFormElement.prototype.submit.call(form);
+                };
+                linha.addEventListener("transitionend", (e) => {
+                    if (e.target === linha && e.propertyName === "height") enviar();
+                });
+                setTimeout(enviar, 450);
             });
         });
     }

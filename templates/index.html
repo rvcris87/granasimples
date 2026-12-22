@@ -392,7 +392,10 @@
                     <div class="transacoes-lista">
                             {% for t in transacoes %}
                                 <div class="deslize" data-deslize data-transaction-row data-type="{{ t.tipo }}" data-search="{{ (t.descricao or '')|lower }} {{ (t.categoria_nome or '')|lower }}">
-                                <button type="submit" form="excluir-transacao-{{ t.id }}" class="deslize-acao" tabindex="-1" aria-hidden="true">Apagar</button>
+                                <div class="deslize-acoes" aria-hidden="true">
+                                    <button type="button" class="deslize-acao deslize-editar" tabindex="-1" data-deslize-editar>Editar</button>
+                                    <button type="submit" form="excluir-transacao-{{ t.id }}" class="deslize-acao deslize-apagar" tabindex="-1">Apagar</button>
+                                </div>
                                 <article class="transacao-card">
                                     <div class="transacao-info">
                                         <div class="transacao-descricao">{{ t.descricao or "Sem descrição" }}</div>
@@ -861,6 +864,7 @@
 <script src="{{ url_for('static', filename='js/navegacao.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/grafico-saldo.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/ios.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/animacoes.js') }}" defer></script>
 <script type="module" src="{{ url_for('static', filename='js/figuras.js') }}"></script>
 <script src="{{ url_for('static', filename='js/prevenir-duplo-clique.js') }}" defer></script>
 

@@ -31,10 +31,30 @@
         }
     };
 
+    // A cor nova se espalha em círculo a partir do botão tocado.
+    function trocarComEfeito(botao) {
+        const reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!document.startViewTransition || reduzir || !botao) {
+            window.GranaTheme.toggle();
+            return;
+        }
+        const caixa = botao.getBoundingClientRect();
+        const x = caixa.left + caixa.width / 2;
+        const y = caixa.top + caixa.height / 2;
+        const raio = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        const transicao = document.startViewTransition(() => window.GranaTheme.toggle());
+        transicao.ready.then(() => {
+            document.documentElement.animate(
+                { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] },
+                { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+            );
+        }).catch(() => {});
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         applyTheme(window.GranaTheme.current);
         document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-            button.addEventListener("click", () => window.GranaTheme.toggle());
+            button.addEventListener("click", (evento) => trocarComEfeito(evento.currentTarget));
         });
 
         const mobileToggle = document.querySelector("[data-mobile-nav-toggle]");
