@@ -260,13 +260,13 @@ def calcular_dados_dashboard(usuario_id, mes="", conn=None):
         # Gerar mensagem de comparação
         if saidas_anterior > 0:
             if comparacao_percentual > 0:
-                mensagem_comparacao = f"Você gastou {abs(comparacao_percentual):.0f}% mais que mês passado"
+                mensagem_comparacao = f"Você gastou {abs(comparacao_percentual):.0f}% a mais que no mês passado."
             elif comparacao_percentual < 0:
-                mensagem_comparacao = f"Você reduziu seus gastos em {abs(comparacao_percentual):.0f}% em relação ao mês passado"
+                mensagem_comparacao = f"Você reduziu seus gastos em {abs(comparacao_percentual):.0f}% em relação ao mês passado."
             else:
-                mensagem_comparacao = "Seus gastos foram iguais ao mês passado"
+                mensagem_comparacao = "Seus gastos foram iguais aos do mês passado."
         elif total_saidas > 0 and saidas_anterior == 0:
-            mensagem_comparacao = "Você teve gastos este mês (nenhum gasto no mês anterior)"
+            mensagem_comparacao = "Você teve gastos neste mês, e no mês anterior não houve nenhum."
     
     # 2. Maior categoria de gasto
     if dados_categorias:
@@ -275,13 +275,9 @@ def calcular_dados_dashboard(usuario_id, mes="", conn=None):
     
     # 3. Alertas
     if total_saidas > total_entradas and total_entradas > 0:
-        alertas.append("Suas saídas estão maiores que suas entradas")
-    
-    if mes and comparacao_percentual > 20:
-        alertas.append("Seus gastos aumentaram significativamente (>20%)")
-    
-    if total_saidas == 0 and total_entradas == 0 and mes:
-        alertas.append("ℹ️ Você não registrou movimentações neste período")
+        alertas.append("Suas saídas estão maiores que suas entradas.")
+    # A alta de gastos já aparece na comparação com o mês passado, e o mês
+    # vazio já aparece nos insights. Não repetimos aqui.
 
     # Manter insights existentes para compatibilidade
     insights = []
@@ -291,13 +287,12 @@ def calcular_dados_dashboard(usuario_id, mes="", conn=None):
     else:
         if saldo > 0:
             insights.append("Seu saldo está positivo neste período.")
-        elif saldo < 0:
+        elif saldo < 0 and not alertas:
             insights.append("Suas saídas estão maiores que suas entradas.")
-        else:
+        elif saldo == 0:
             insights.append("Seu saldo está zerado neste período.")
 
-        if dados_categorias:
-            insights.append(f"Sua maior categoria de gasto foi {maior_categoria}: {formatar_brl(maior_valor)}.")
+        # A maior categoria já aparece no quadro "Maior gasto".
 
     if fechar_conn:
         conn.close()
@@ -398,21 +393,21 @@ def obter_inteligencia_financeira(usuario_id, mes_referencia=None, conn=None):
         diferenca_percentual = (diferenca_valor / total_anterior) * 100
         if diferenca_percentual > 0:
             status_comparacao = "negativo"
-            alerta_gastos = f"Voce gastou {abs(diferenca_percentual):.0f}% a mais que no mes anterior."
+            alerta_gastos = f"Você gastou {abs(diferenca_percentual):.0f}% a mais que no mês anterior."
         elif diferenca_percentual < 0:
             status_comparacao = "positivo"
-            alerta_gastos = f"Parabens! Voce reduziu seus gastos em {abs(diferenca_percentual):.0f}%."
+            alerta_gastos = f"Você reduziu seus gastos em {abs(diferenca_percentual):.0f}%."
         else:
-            alerta_gastos = "Seus gastos ficaram iguais aos do mes anterior."
+            alerta_gastos = "Seus gastos ficaram iguais aos do mês anterior."
     elif total_atual > 0:
         status_comparacao = "neutro"
-        alerta_gastos = "Voce teve gastos neste mes, mas ainda nao havia gastos no mes anterior para comparar."
+        alerta_gastos = "Você teve gastos neste mês, mas no mês anterior não houve gastos para comparar."
     elif qtd_atual == 0 and qtd_anterior == 0:
         status_comparacao = "neutro"
-        alerta_gastos = "Ainda nao ha transacoes suficientes para gerar uma comparacao inteligente."
+        alerta_gastos = "Ainda não há transações suficientes para comparar os meses."
     else:
         status_comparacao = "positivo"
-        alerta_gastos = "Neste mes ainda nao ha gastos registrados. Bom momento para planejar antes de gastar."
+        alerta_gastos = "Neste mês ainda não há gastos registrados. Bom momento para planejar antes de gastar."
 
     if fechar_conn:
         conn.close()

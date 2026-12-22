@@ -45,11 +45,11 @@
 
     {% if familia.recorrentes_pendentes %}
     <div class="insight-item lancamentos-pendentes familia-recorrentes">
-        <p>{{ familia.recorrentes_pendentes }} lançamento(s) recorrente(s) do mês anterior ainda não estão em {{ mes_referencia }}.</p>
+        <p>{{ familia.recorrentes_pendentes }} lançamento(s) recorrente(s) do mês anterior ainda não estão em {{ mes_referencia|mes_extenso|lower }}.</p>
         <form method="POST" action="{{ url_for('familia.repetir_recorrentes') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="mes" value="{{ mes_referencia }}">
-            <button type="submit" class="btn btn-lancar">Repetir recorrentes em {{ mes_referencia }}</button>
+            <button type="submit" class="btn btn-lancar">Repetir recorrentes em {{ mes_referencia|mes_extenso|lower }}</button>
         </form>
     </div>
     {% endif %}
@@ -61,21 +61,20 @@
                     <h2>Novo lançamento</h2>
                     <p>Renda ou despesa da casa, separada das suas finanças pessoais.</p>
                 </div>
-                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#plus"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_lancamento') }}" class="form-stack">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
                 <div class="grupo-ajustes">
-                    <label class="campo"><span>Descrição</span><input type="text" name="descricao" placeholder="Descrição (ex.: aluguel, salário)" maxlength="120" required></label>
+                    <label class="campo"><span>Descrição</span><input type="text" name="descricao" placeholder="Ex.: aluguel" maxlength="120" required></label>
                     <label class="campo"><span>Valor (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor" placeholder="0,00" required></label>
                     <label class="campo"><span>Tipo</span><select name="tipo" id="familia_tipo" required>
-                        <option value="">Tipo</option>
+                        <option value="" disabled selected>Escolher</option>
                         <option value="renda">Renda</option>
                         <option value="despesa">Despesa</option>
                     </select></label>
                     <label class="campo"><span>Categoria</span><select name="categoria" id="familia_categoria" required>
-                        <option value="">Categoria</option>
+                        <option value="" disabled selected>Escolher</option>
                         {% for tipo_cat, nomes in categorias_familia.items() %}
                         {% for nome_cat in nomes %}
                         <option value="{{ nome_cat }}" data-tipo="{{ tipo_cat }}">{{ nome_cat }}</option>
@@ -104,14 +103,13 @@
                     <h2>Membros da família</h2>
                     <p>Quem recebe ou paga as contas da casa.</p>
                 </div>
-                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#users"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_membro') }}" class="form-stack">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
                 <div class="grupo-ajustes">
-                    <label class="campo"><span>Nome</span><input type="text" name="nome" placeholder="Nome" maxlength="80" required></label>
-                    <label class="campo"><span>Parentesco (opcional)</span><input type="text" name="parentesco" placeholder="Parentesco (opcional)" maxlength="40"></label>
+                    <label class="campo"><span>Nome</span><input type="text" name="nome" placeholder="Ex.: Ana" maxlength="80" required></label>
+                    <label class="campo"><span>Parentesco (opcional)</span><input type="text" name="parentesco" placeholder="Ex.: mãe" maxlength="40"></label>
                 </div>
                 <button class="btn btn-secundario" type="submit">Adicionar membro</button>
             </form>
@@ -143,7 +141,6 @@
                 <h2>Para onde vai o dinheiro da casa</h2>
                 <p>Despesas por categoria e quanto cada um contribui.</p>
             </div>
-            <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#chart-column"></use></svg></span>
         </div>
         <div class="graficos-grid-interno">
             <div class="grafico-box">
@@ -193,7 +190,7 @@
         <div class="painel-card-header">
             <div>
                 <h2>Lançamentos da família no mês</h2>
-                <p>Renda e despesas de {{ mes_referencia }}.</p>
+                <p>Renda e despesas de {{ mes_referencia|mes_extenso|lower }}.</p>
             </div>
         </div>
         {% if familia.lancamentos %}
@@ -233,16 +230,15 @@
                     <h2>Acesso da família</h2>
                     <p>Quem entra com esse acesso vê e lança só as finanças da família. As suas finanças pessoais ficam fora.</p>
                 </div>
-                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#key-round"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_conta') }}" class="form-stack" autocomplete="off">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
                 <div class="grupo-ajustes">
-                    <label class="campo"><span>Nome do acesso</span><input type="text" name="nome" placeholder="Nome do acesso (ex.: Família Vieira)" maxlength="80" required></label>
-                    <label class="campo"><span>Email para entrar</span><input type="email" name="email" placeholder="Email para entrar" autocomplete="off" required></label>
-                    <label class="campo"><span>Senha</span><input type="password" name="senha" placeholder="Senha (mín. 8 caracteres)" minlength="8" autocomplete="new-password" required></label>
-                    <label class="campo"><span>Repita a senha</span><input type="password" name="confirmar_senha" placeholder="Repita a senha" minlength="8" autocomplete="new-password" required></label>
+                    <label class="campo"><span>Nome do acesso</span><input type="text" name="nome" placeholder="Ex.: Família Vieira" maxlength="80" required></label>
+                    <label class="campo"><span>E-mail para entrar</span><input type="email" name="email" placeholder="nome@email.com" autocomplete="off" required></label>
+                    <label class="campo"><span>Senha</span><input type="password" name="senha" placeholder="8 ou mais" minlength="8" autocomplete="new-password" required></label>
+                    <label class="campo"><span>Repita a senha</span><input type="password" name="confirmar_senha" minlength="8" autocomplete="new-password" required></label>
                 </div>
                 <button class="btn btn-secundario" type="submit">Criar acesso da família</button>
             </form>
@@ -273,13 +269,12 @@
                     <h2>Nunca entram na família</h2>
                     <p>Lançamentos com esses nomes são recusados na família e ficam só nas suas finanças. Quem usa o acesso da família não vê esta lista.</p>
                 </div>
-                <span class="card-icon"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#ban"></use></svg></span>
             </div>
             <form method="POST" action="{{ url_for('familia.add_nome_bloqueado') }}" class="form-stack">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="mes" value="{{ mes_referencia }}">
                 <div class="grupo-ajustes">
-                    <label class="campo"><span>Nome completo</span><input type="text" name="nome" placeholder="Nome completo" maxlength="120" required></label>
+                    <label class="campo"><span>Nome completo</span><input type="text" name="nome" maxlength="120" required></label>
                 </div>
                 <button class="btn btn-secundario" type="submit">Bloquear nome</button>
             </form>

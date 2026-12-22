@@ -1,4 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // No computador o cursor já começa no primeiro campo.
+    // No celular não, para o teclado não abrir sozinho e cobrir a tela.
+    const primeiroCampo = document.querySelector("[data-foco-inicial]");
+    if (primeiroCampo && window.matchMedia("(min-width: 900px) and (hover: hover)").matches) {
+        primeiroCampo.focus();
+    }
+
     document.querySelectorAll(".password-toggle").forEach((botao) => {
         botao.addEventListener("click", () => {
             const campo = botao.parentElement.querySelector("input");

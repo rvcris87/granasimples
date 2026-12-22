@@ -12,6 +12,15 @@
 </head>
 
 <body class="dashboard-page familia-page">
+<nav class="bottom-nav bottom-nav-familia" aria-label="Navegação no celular">
+    <a href="#familia" class="bottom-nav-item ativo"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#house-heart"></use></svg><span>Família</span></a>
+    <button type="button" class="bottom-nav-item" data-theme-toggle><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sun-moon"></use></svg><span>Tema</span></button>
+    <form method="POST" action="{{ url_for('auth.logout') }}" class="bottom-nav-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="bottom-nav-item"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#log-out"></use></svg><span>Sair</span></button>
+    </form>
+</nav>
+
 <main class="dashboard-main">
     <div class="barra-compacta" data-barra-compacta aria-hidden="true"><span>Família · {{ mes|mes_extenso }}</span></div>
     <div class="dashboard-container">
@@ -32,12 +41,12 @@
             </div>
 
             <div class="topbar-actions familia-topbar-actions">
-                <form method="GET" action="{{ url_for('familia.pagina') }}" class="topbar-filter">
-                    <input type="month" name="mes" value="{{ mes }}" aria-label="Filtrar por mês">
-                    <button class="btn" type="submit"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#funnel"></use></svg> Filtrar</button>
+                <form method="GET" action="{{ url_for('familia.pagina') }}" class="topbar-filter" data-mes-automatico>
+                    <input type="month" name="mes" value="{{ mes }}" aria-label="Escolher o mês">
+                    <button class="btn btn-secundario" type="submit" data-mes-botao>Ver mês</button>
                 </form>
-                <button class="btn btn-secundario" type="button" data-theme-toggle aria-label="Alternar tema"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sun-moon"></use></svg></button>
-                <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button class="btn btn-secundario so-computador" type="button" data-theme-toggle aria-label="Alternar tema"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sun-moon"></use></svg> Tema</button>
+                <form method="POST" action="{{ url_for('auth.logout') }}" class="so-computador">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-secundario"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#log-out"></use></svg> Sair</button>
                 </form>

@@ -39,7 +39,7 @@ def login():
         senha = request.form.get("senha", "")
 
         if not email_valido(email):
-            erro = "Digite um email válido."
+            erro = "Digite um e-mail válido."
             return render_template("login.html", erro=erro, email=email)
 
         if verificar_bloqueio(email):
@@ -85,7 +85,7 @@ def login():
                 return redirect(url_for("dashboard.app_dashboard"))
             else:
                 registrar_tentativa(email)
-                erro = "Email ou senha inválidos."
+                erro = "E-mail ou senha inválidos."
 
         except Exception as e:
             logger.exception(f"Erro ao fazer login: {e}")
@@ -117,7 +117,7 @@ def register():
             return render_template("register.html", erro=erro, nome=nome, email=email)
 
         if not email_valido(email):
-            erro = "Digite um email válido."
+            erro = "Digite um e-mail válido."
             return render_template("register.html", erro=erro, nome=nome, email=email)
 
         if not senha_valida(senha):
@@ -261,13 +261,13 @@ def esqueci_senha():
 
     email = request.form.get("email", "").strip().lower()
     if not email_valido(email):
-        return render_template("esqueci_senha.html", erro="Digite um email válido.", email=email)
+        return render_template("esqueci_senha.html", erro="Digite um e-mail válido.", email=email)
 
     if not email_configurado():
         logger.error("Esqueci a senha: envio de email não configurado (SMTP_*).")
         return render_template(
             "esqueci_senha.html",
-            erro="O envio de email ainda não está ativado. Tente de novo mais tarde.",
+            erro="O envio de e-mail ainda não está ativado. Tente de novo mais tarde.",
             email=email,
         )
 
@@ -302,7 +302,7 @@ def esqueci_senha():
                     "Alguém pediu para criar uma senha nova na sua conta do GranaSimples.\n"
                     "Se foi você, abra o link abaixo. Ele vale por 1 hora e funciona uma vez só:\n\n"
                     f"{link}\n\n"
-                    "Se não foi você, é só ignorar este email. Sua senha continua a mesma.\n\n"
+                    "Se não foi você, é só ignorar este e-mail. Sua senha continua a mesma.\n\n"
                     "GranaSimples"
                 )
                 try:
@@ -311,7 +311,7 @@ def esqueci_senha():
                     logger.exception(f"Erro ao enviar email de nova senha: {e}")
                     return render_template(
                         "esqueci_senha.html",
-                        erro="Não conseguimos enviar o email agora. Tente de novo em alguns minutos.",
+                        erro="Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.",
                         email=email,
                     )
             else:
@@ -486,3 +486,134 @@ def registrar_consentimento():
         return redirect(url_for("familia.pagina"))
     return redirect(url_for("dashboard.app_dashboard"))
 
+
+# ---------------------------------------------------------------------------
+# Minha conta: mudar nome, trocar senha e excluir a conta (Configurações).
+# ---------------------------------------------------------------------------
+
+def _voltar_configuracoes():
+    return redirect(url_for("dashboard.app_dashboard") + "#configuracoes")
+
+
+@auth_bp.route("/conta/nome", methods=["POST"])
+@login_required
+def alterar_nome():
+    nome = request.form.get("nome", "").strip()
+    if not nome_valido(nome) or len(nome) > 80:
+        flash("Digite um nome com 2 a 80 letras.", "erro")
+        return _voltar_configuracoes()
+
+    conn = None
+    try:
+        conn = conectar()
+        cur = conn.cursor()
+        cur.execute("UPDATE usuarios SET nome = %s WHERE id = %s", (nome, session["usuario_id"]))
+        conn.commit()
+        session["usuario_nome"] = nome
+        flash("Nome atualizado.", "sucesso")
+    except Exception as e:
+        if conn:
+            conn.rollback()
+        logger.exception(f"Erro ao mudar o nome: {e}")
+        flash("Não foi possível salvar o nome. Tente de novo.", "erro")
+    finally:
+        if conn:
+            conn.close()
+    return _voltar_configuracoes()
+
+
+@auth_bp.route("/conta/senha", methods=["POST"])
+@login_required
+def trocar_senha():
+    senha_atual = request.form.get("senha_atual", "")
+    nova = request.form.get("nova_senha", "")
+    confirmar = request.form.get("confirmar_senha", "")
+
+    if not senha_valida(nova):
+        flash("A senha nova precisa ter pelo menos 8 caracteres.", "erro")
+        return _voltar_configuracoes()
+    if nova != confirmar:
+        flash("As duas senhas novas não são iguais.", "erro")
+        return _voltar_configuracoes()
+
+    conn = None
+    try:
+        conn = conectar()
+        cur = conn.cursor()
+        cur.execute("SELECT senha FROM usuarios WHERE id = %s", (session["usuario_id"],))
+        usuario = cur.fetchone()
+        if not usuario or not check_password_hash(usuario["senha"], senha_atual):
+            flash("A senha atual não confere.", "erro")
+            return _voltar_configuracoes()
+
+        cur.execute("UPDATE usuarios SET senha = %s WHERE id = %s",
+                    (generate_password_hash(nova), session["usuario_id"]))
+        # Links de "esqueci a senha" que ainda estavam abertos deixam de valer.
+        cur.execute("""
+            UPDATE senha_redefinicoes SET usado_em = NOW()
+            WHERE usuario_id = %s AND usado_em IS NULL
+        """, (session["usuario_id"],))
+        conn.commit()
+        flash("Senha trocada.", "sucesso")
+    except Exception as e:
+        if conn:
+            conn.rollback()
+        logger.exception(f"Erro ao trocar a senha: {e}")
+        flash("Não foi possível trocar a senha. Tente de novo.", "erro")
+    finally:
+        if conn:
+            conn.close()
+    return _voltar_configuracoes()
+
+
+@auth_bp.route("/conta/excluir", methods=["POST"])
+@login_required
+def excluir_conta():
+    senha = request.form.get("senha", "")
+    usuario_id = session["usuario_id"]
+
+    conn = None
+    try:
+        conn = conectar()
+        cur = conn.cursor()
+        cur.execute("SELECT email, senha FROM usuarios WHERE id = %s", (usuario_id,))
+        usuario = cur.fetchone()
+        if not usuario or not check_password_hash(usuario["senha"], senha):
+            flash("A senha não confere. Nada foi apagado.", "erro")
+            return _voltar_configuracoes()
+
+        # Apagar a dona da área de Família apagaria também a conta da família
+        # (o banco remove em cascata). Por isso, aqui a exclusão para.
+        try:
+            cur.execute("SELECT id FROM familias WHERE dono_usuario_id = %s", (usuario_id,))
+            if cur.fetchone():
+                flash("Esta conta é dona da área de Família. Para não apagar a conta da família junto, "
+                      "a exclusão não pode ser feita por aqui. Nada foi apagado.", "erro")
+                return _voltar_configuracoes()
+        except psycopg2.Error:
+            conn.rollback()
+
+        # Ordem pensada nas ligações entre as tabelas.
+        for tabela in ("pluggy_importacoes", "meta_movimentacoes", "transacoes",
+                       "gastos_fixos", "metas", "categorias"):
+            cur.execute("SAVEPOINT antes_tabela")
+            try:
+                cur.execute(f"DELETE FROM {tabela} WHERE usuario_id = %s", (usuario_id,))
+            except psycopg2.errors.UndefinedTable:
+                cur.execute("ROLLBACK TO SAVEPOINT antes_tabela")
+        cur.execute("DELETE FROM login_tentativas WHERE email = %s", (usuario["email"],))
+        cur.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))
+        conn.commit()
+    except Exception as e:
+        if conn:
+            conn.rollback()
+        logger.exception(f"Erro ao excluir a conta {usuario_id}: {e}")
+        flash("Não foi possível excluir a conta. Nada foi apagado. Tente de novo.", "erro")
+        return _voltar_configuracoes()
+    finally:
+        if conn:
+            conn.close()
+
+    session.clear()
+    flash("Sua conta e seus dados foram apagados.", "sucesso")
+    return redirect(url_for("auth.login"))

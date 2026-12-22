@@ -15,6 +15,10 @@
             button.setAttribute("aria-label", nextLabel);
             button.setAttribute("title", nextLabel);
         });
+        // Em Configurações, o botão do tema que está ligado aparece marcado.
+        document.querySelectorAll("[data-tema-escolher]").forEach((botao) => {
+            botao.setAttribute("aria-pressed", botao.dataset.temaEscolher === theme ? "true" : "false");
+        });
     }
 
     applyTheme(getInitialTheme());
@@ -57,12 +61,41 @@
             button.addEventListener("click", (evento) => trocarComEfeito(evento.currentTarget));
         });
 
+        document.querySelectorAll("[data-tema-escolher]").forEach((botao) => {
+            botao.addEventListener("click", (evento) => {
+                if (botao.dataset.temaEscolher !== window.GranaTheme.current) trocarComEfeito(evento.currentTarget);
+            });
+        });
+
+        // Escolher o mês já mostra o mês; o botão fica só para quem está sem JavaScript.
+        document.querySelectorAll("[data-mes-automatico]").forEach((form) => {
+            const campo = form.querySelector('input[type="month"]');
+            const botao = form.querySelector("[data-mes-botao]");
+            if (!campo) return;
+            if (botao) botao.hidden = true;
+            campo.addEventListener("change", () => {
+                if (campo.value) form.submit();
+            });
+        });
+
         const mobileToggle = document.querySelector("[data-mobile-nav-toggle]");
         const nav = document.querySelector("[data-mobile-nav]");
         if (mobileToggle && nav) {
-            mobileToggle.addEventListener("click", () => {
-                const isOpen = nav.classList.toggle("is-open");
+            const usarIcone = mobileToggle.querySelector("use");
+            const atualizar = (isOpen) => {
                 mobileToggle.setAttribute("aria-expanded", String(isOpen));
+                mobileToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+                if (usarIcone) {
+                    const href = usarIcone.getAttribute("href") || "";
+                    usarIcone.setAttribute("href", href.replace(/#(menu|x)$/, isOpen ? "#x" : "#menu"));
+                }
+            };
+            mobileToggle.addEventListener("click", () => atualizar(nav.classList.toggle("is-open")));
+            nav.querySelectorAll("a").forEach((link) => {
+                link.addEventListener("click", () => {
+                    nav.classList.remove("is-open");
+                    atualizar(false);
+                });
             });
         }
     });
