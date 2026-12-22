@@ -2,7 +2,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Família - GranaSimples</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/gastos-fixos.css') }}">
@@ -27,9 +27,8 @@
 
         <header class="topbar">
             <div class="topbar-text">
-                <p class="section-eyebrow">GranaSimples · Família</p>
-                <h1>Olá, {{ nome }}</h1>
-                <p>Aqui você registra a renda e as despesas da casa.</p>
+                <h1>{{ mes|mes_extenso }}</h1>
+                <p>Olá, {{ nome }}. Aqui ficam a renda e as despesas da casa.</p>
             </div>
 
             <div class="topbar-actions familia-topbar-actions">

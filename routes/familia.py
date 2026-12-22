@@ -31,6 +31,7 @@ from utils import (
     nome_valido,
     normalizar_nome,
     normalizar_texto,
+    normalizar_valor_br,
     obter_contexto_familia,
     parse_mes,
     senha_valida,
@@ -231,7 +232,7 @@ def add_lancamento():
         return voltar_familia("Escolha uma categoria válida para esse tipo.", "erro")
 
     try:
-        valor = round(float(valor), 2)
+        valor = round(float(normalizar_valor_br(valor)), 2)
     except ValueError:
         return voltar_familia("Valor inválido.", "erro")
     if valor <= 0 or valor > VALOR_MAXIMO:

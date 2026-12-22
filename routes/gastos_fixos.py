@@ -5,7 +5,7 @@ from decorators import login_required
 from db import conectar
 from datetime import date
 import calendar
-from utils import parse_mes, redirecionar_dashboard
+from utils import normalizar_valor_br, parse_mes, redirecionar_dashboard
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -26,7 +26,7 @@ def add_gasto_fixo():
         return redirecionar_dashboard("Preencha os campos do gasto fixo.", "erro", mes_dashboard)
 
     try:
-        valor = float(valor)
+        valor = float(normalizar_valor_br(valor))
     except ValueError:
         return redirecionar_dashboard("Valor inválido.", "erro", mes_dashboard)
 

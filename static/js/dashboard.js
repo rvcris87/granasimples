@@ -462,9 +462,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function inicializarToasts() {
         document.querySelectorAll(".toast").forEach((toast) => {
+            // Erros ficam na tela até a pessoa fechar; os demais somem sozinhos.
+            if (toast.classList.contains("toast-erro")) {
+                toast.setAttribute("role", "alert");
+                const fechar = document.createElement("button");
+                fechar.type = "button";
+                fechar.className = "toast-fechar";
+                fechar.setAttribute("aria-label", "Fechar aviso");
+                fechar.textContent = "\u00d7";
+                fechar.addEventListener("click", () => toast.classList.add("toast-esconder"));
+                toast.appendChild(fechar);
+                return;
+            }
             setTimeout(() => {
                 toast.classList.add("toast-esconder");
-            }, 2800);
+            }, 4000);
         });
     }
 

@@ -1,10 +1,11 @@
 // Service worker do GranaSimples.
 // Guarda só arquivos públicos (ícones e a página sem conexão).
 // Páginas com dados financeiros nunca ficam no cache do aparelho.
-const CACHE = "granasimples-v2";
+const CACHE = "granasimples-v3";
 const ARQUIVOS = [
   "/offline",
   "/static/css/style.css",
+  "/static/css/refino.css",
   "/static/icons/icon-192.png",
   "/static/js/theme.js"
 ];

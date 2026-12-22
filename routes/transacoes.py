@@ -3,7 +3,7 @@ import logging
 from decorators import login_required
 from db import conectar
 from datetime import datetime
-from utils import redirecionar_dashboard
+from utils import normalizar_valor_br, redirecionar_dashboard
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -13,7 +13,7 @@ transacoes_bp = Blueprint("transacoes", __name__)
 
 def validar_valor(valor):
     try:
-        valor_convertido = float(valor)
+        valor_convertido = float(normalizar_valor_br(valor))
     except ValueError:
         return None, "Valor inválido."
 
