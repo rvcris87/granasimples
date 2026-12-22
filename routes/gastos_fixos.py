@@ -5,7 +5,15 @@ from decorators import login_required
 from db import conectar
 from datetime import date
 import calendar
-from utils import normalizar_valor_br, parse_mes, redirecionar_dashboard
+from utils import (
+    MENSAGEM_NOME_BLOQUEADO_CONTA,
+    descricao_bloqueada_na_conta,
+    nomes_bloqueados_da_conta,
+    normalizar_valor_br,
+    parse_mes,
+    redirecionar_dashboard,
+    texto_tem_nome_bloqueado,
+)
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -64,6 +72,9 @@ def add_gasto_fixo():
         
         if cur.fetchone():
             return redirecionar_dashboard("Esse gasto fixo já existe.", "erro", mes_dashboard)
+
+        if descricao_bloqueada_na_conta(usuario_id, descricao, cur):
+            return redirecionar_dashboard(MENSAGEM_NOME_BLOQUEADO_CONTA, "erro", mes_dashboard)
 
         if categoria_id:
             cur.execute("""
@@ -191,12 +202,16 @@ def lancar_gastos_fixos_mes():
             WHERE usuario_id = %s AND ativo = TRUE
         """, (usuario_id,))
         gastos_fixos = cur.fetchall()
+        nomes_bloqueados = nomes_bloqueados_da_conta(usuario_id, cur)
 
         lancados = 0
         ano, mes = map(int, mes_referencia.split("-"))
         ultimo_dia = calendar.monthrange(ano, mes)[1]
 
         for gasto in gastos_fixos:
+            if texto_tem_nome_bloqueado(gasto["descricao"], nomes_bloqueados):
+                continue
+
             cur.execute("""
                 SELECT id
                 FROM transacoes
