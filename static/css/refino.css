@@ -1998,3 +1998,87 @@ summary.meta-menu-btn::-webkit-details-marker {
     justify-content: flex-end;
     gap: 8px;
 }
+
+/* ---------------------------------------------------------------------------
+ * Resumo do mês compacto: saldo grande à esquerda, os outros quatro em 2x2
+ * ------------------------------------------------------------------------- */
+
+.resumo-cards:not(.familia-resumo) {
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.resumo-cards:not(.familia-resumo) .saldo-card.destaque-card {
+    grid-column: 1;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.resumo-cards .finance-card {
+    min-height: 0;
+    padding: 16px 18px;
+}
+
+.resumo-cards .finance-card > span {
+    font-size: 0.8125rem;
+}
+
+.resumo-cards .finance-card strong {
+    margin-top: 6px;
+}
+
+.resumo-cards .finance-card small {
+    margin-top: 4px;
+}
+
+.resumo-cards .saldo-card.destaque-card strong {
+    margin-top: 8px;
+}
+
+.resumo-cards .saldo-card .saldo-calculo {
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.resumo-cards .saldo-card > small {
+    margin-top: 8px;
+}
+
+@media (max-width: 1180px) {
+    .resumo-cards:not(.familia-resumo) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resumo-cards:not(.familia-resumo) .saldo-card.destaque-card {
+        grid-column: 1 / -1;
+        grid-row: auto;
+    }
+
+    .resumo-cards .saldo-card .saldo-calculo {
+        margin-top: 14px;
+    }
+}
+
+/* No celular os quatro menores continuam em 2x2, como widgets */
+@media (max-width: 720px) {
+    .resumo-cards:not(.familia-resumo) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .resumo-cards .finance-card {
+        padding: 14px;
+    }
+
+    .resumo-cards .finance-card strong {
+        font-size: clamp(1.0625rem, 12cqi, 1.5rem);
+    }
+
+    .resumo-cards .saldo-card.destaque-card strong {
+        font-size: clamp(1.75rem, 10.5cqi, 2.5rem);
+    }
+}
