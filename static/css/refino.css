@@ -1149,3 +1149,322 @@ dialog.sheet::backdrop {
 .finance-card {
     border-radius: var(--radius-card);
 }
+
+/* ---------------------------------------------------------------------------
+ * Cara de app de iOS: fonte do sistema, título grande, listas agrupadas,
+ * campos preenchidos sem borda, controle segmentado e barra translúcida.
+ * ------------------------------------------------------------------------- */
+
+:root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    --bg: #f2f2f7;
+    --bg-soft: #f2f2f7;
+    --surface: #ffffff;
+    --surface-2: #f2f2f7;
+    --separador: rgba(60, 60, 67, 0.18);
+    --preenchimento: rgba(118, 118, 128, 0.12);
+    --text: #000000;
+    --muted: #636366;
+    --border: rgba(60, 60, 67, 0.1);
+    --border-strong: rgba(60, 60, 67, 0.18);
+    --radius-control: 10px;
+    --radius-card: 14px;
+    --radius-panel: 18px;
+}
+
+[data-theme="dark"] {
+    --bg: #000000;
+    --bg-soft: #000000;
+    --surface: #1c1c1e;
+    --surface-2: #2c2c2e;
+    --surface-strong: #3a3a3c;
+    --separador: rgba(84, 84, 88, 0.55);
+    --preenchimento: rgba(118, 118, 128, 0.24);
+    --text: #ffffff;
+    --muted: #aeaeb2;
+    --border: rgba(84, 84, 88, 0.35);
+    --border-strong: rgba(84, 84, 88, 0.6);
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Título grande, como nos apps do iPhone */
+.topbar {
+    margin-bottom: 20px;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.topbar h1,
+.topbar-text h1 {
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.section-heading h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+}
+
+.painel-card-header h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.painel-card,
+.inteligencia-section,
+.finance-card {
+    border: 0;
+    box-shadow: none;
+}
+
+[data-theme="dark"] .painel-card,
+[data-theme="dark"] .inteligencia-section,
+[data-theme="dark"] .finance-card {
+    border: 0;
+}
+
+/* Listas agrupadas: linhas num bloco só, separadas por um fio fino */
+.compact-list,
+.transacoes-lista,
+.settings-list,
+.lista-categorias,
+.gastos-fixos-lista {
+    gap: 0;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--surface-2);
+}
+
+.painel-card .compact-list,
+.painel-card .transacoes-lista,
+.painel-card .settings-list,
+.painel-card .gastos-fixos-lista {
+    background: var(--surface-2);
+}
+
+.compact-row,
+.settings-list > div,
+.transacao-card,
+.gasto-fixo-item {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.compact-row + .compact-row,
+.settings-list > div + div,
+.transacao-card + .transacao-card,
+.gasto-fixo-item + .gasto-fixo-item {
+    box-shadow: inset 0 0.5px 0 var(--separador);
+}
+
+.compact-row {
+    min-height: 56px;
+    padding: 10px 16px;
+}
+
+.transacao-card {
+    padding: 12px 16px;
+}
+
+/* Campos preenchidos, sem borda, como nos formulários do iOS */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="hidden"]),
+select {
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--preenchimento);
+    font-size: 1rem;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="hidden"]):focus,
+select:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.valor-grande input {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Botões: cantos de 12px; o principal do painel com 50px */
+.btn {
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.lancamento-acoes .btn {
+    min-height: 50px;
+    border-radius: 14px;
+    font-size: 1.0625rem;
+}
+
+/* Controle segmentado do iOS */
+.alternador,
+.periodo {
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--preenchimento);
+}
+
+.alternador label {
+    min-height: 32px;
+    border-radius: 7px;
+    font-size: 0.875rem;
+}
+
+.alternador input:checked + label {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .alternador input:checked + label {
+    background: #636366;
+}
+
+.periodo-thumb {
+    border-radius: 7px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .periodo-thumb {
+    background: #636366;
+}
+
+.periodo-tab {
+    min-height: 28px;
+    border-radius: 7px;
+}
+
+/* Barra de abas translúcida */
+@media (max-width: 980px) {
+    .bottom-nav {
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        border-top: 0;
+        box-shadow: 0 -0.5px 0 var(--separador);
+        background: color-mix(in srgb, var(--surface) 80%, transparent);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .dashboard-main {
+        padding-inline: 16px;
+    }
+}
+
+.bottom-nav-item {
+    min-height: 49px;
+    gap: 2px;
+    font-size: 0.625rem;
+    font-weight: 500;
+    color: #8e8e93;
+}
+
+.bottom-nav-item i {
+    font-size: 1.35rem;
+}
+
+.bottom-nav-item.ativo {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.bottom-nav-lancar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+}
+
+/* Folhas que sobem de baixo */
+dialog.sheet {
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    background: var(--surface);
+}
+
+[data-theme="dark"] dialog.sheet {
+    background: #1c1c1e;
+}
+
+dialog.sheet::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.sheet-alca {
+    width: 36px;
+    height: 5px;
+    margin: 0 auto 10px;
+    border-radius: 3px;
+    background: rgba(60, 60, 67, 0.3);
+}
+
+.sheet-cabecalho h2 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.sheet-lista {
+    overflow: hidden;
+    gap: 0;
+    border-radius: var(--radius-card);
+    background: var(--surface-2);
+}
+
+.sheet-item {
+    min-height: 48px;
+    border-radius: 0;
+    padding: 0 16px;
+}
+
+.sheet-item + .sheet-item,
+.sheet-lista form .sheet-item,
+.sheet-lista > a + a {
+    box-shadow: inset 0 0.5px 0 var(--separador);
+}
+
+.sheet-divisor {
+    height: 8px;
+    margin: 0;
+    background: var(--surface);
+}
+
+.sheet-item:hover,
+.sheet-item.ativo {
+    background: var(--preenchimento);
+}
+
+/* Avisos no topo, como notificações */
+.toast {
+    border: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+/* Botões de opção (categorias, Hoje e Ontem) como pílulas preenchidas */
+.chip {
+    border: 0;
+    background: var(--preenchimento);
+}
+
+.chips input:checked + .chip,
+.chip[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.uso-do-mes {
+    border-top: 0;
+    padding-top: 0;
+}
