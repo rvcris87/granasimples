@@ -1,3 +1,4 @@
+{% import "_graficos.html" as graficos_familia %}
 <section class="app-section{% if familia_pagina_propria %} is-active{% endif %}" id="familia" data-section="familia" aria-labelledby="titulo-familia">
     <div class="section-heading">
         <div>
@@ -146,12 +147,12 @@
                 <h2>Para onde vai o dinheiro da casa</h2>
                 <p>Despesas por categoria e quanto cada um contribui.</p>
             </div>
-            <span class="card-icon"><i class="fa-solid fa-chart-pie"></i></span>
+            <span class="card-icon"><i class="fa-solid fa-chart-simple"></i></span>
         </div>
         <div class="graficos-grid-interno">
             <div class="grafico-box">
                 <h3>Despesas por categoria</h3>
-                <canvas id="graficoFamiliaCategorias"></canvas>
+                {{ graficos_familia.barras_categorias(familia.categorias_labels or [], familia.categorias_valores or [], "Nenhuma despesa da família neste mês.") }}
             </div>
             <div class="familia-contribuicao">
                 <h3>Contribuição por membro</h3>

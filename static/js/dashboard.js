@@ -248,76 +248,79 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // Entradas e saídas mês a mês, lado a lado: comparar é trabalho de barras.
         new Chart(canvasTendencia, {
-            type: "line",
+            type: "bar",
             data: {
                 labels: tendenciaLabels,
                 datasets: [
                     {
                         label: "Entradas",
                         data: tendenciaEntradas,
-                        borderColor: cores.green,
-                        backgroundColor: "rgba(34, 197, 94, 0.12)",
-                        tension: 0.42,
-                        fill: true,
-                        pointRadius: 4,
-                        pointBackgroundColor: cores.green,
-                        pointHoverRadius: 7
+                        backgroundColor: cores.green,
+                        borderRadius: 4,
+                        borderSkipped: false,
+                        maxBarThickness: 18,
+                        categoryPercentage: 0.6,
+                        barPercentage: 0.9
                     },
                     {
                         label: "Saídas",
                         data: tendenciaSaidas,
-                        borderColor: cores.red,
-                        backgroundColor: "rgba(239, 68, 68, 0.1)",
-                        tension: 0.42,
-                        fill: true,
-                        pointRadius: 4,
-                        pointBackgroundColor: cores.red,
-                        pointHoverRadius: 7
-                    },
-                    {
-                        label: "Saldo",
-                        data: tendenciaSaldo,
-                        borderColor: cores.blue,
-                        backgroundColor: "rgba(37, 99, 235, 0.1)",
-                        tension: 0.42,
-                        fill: true,
-                        pointRadius: 4,
-                        pointBackgroundColor: cores.blue,
-                        pointHoverRadius: 7
+                        backgroundColor: cores.red,
+                        borderRadius: 4,
+                        borderSkipped: false,
+                        maxBarThickness: 18,
+                        categoryPercentage: 0.6,
+                        barPercentage: 0.9
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 520 },
+                interaction: { mode: "index", intersect: false },
                 plugins: {
                     legend: {
                         display: true,
+                        align: "start",
                         labels: {
                             color: cores.text,
+                            boxWidth: 10,
+                            boxHeight: 10,
                             padding: 14,
-                            font: { size: 13, weight: "700" }
+                            font: { size: 12, weight: "500" }
                         }
                     },
                     tooltip: {
                         callbacks: {
-                            label: (context) => `${context.dataset.label}: ${formatarMoeda.format(Number(context.raw || 0))}`
+                            label: (context) => `${context.dataset.label}: ${formatarMoeda.format(Number(context.raw || 0))}`,
+                            footer: (itens) => {
+                                const entrada = Number(itens[0]?.raw || 0);
+                                const saida = Number(itens[1]?.raw || 0);
+                                return `Saldo do mês: ${formatarMoeda.format(entrada - saida)}`;
+                            }
                         }
                     }
                 },
                 scales: {
                     x: {
-                        ticks: { color: cores.text },
-                        grid: { display: false }
+                        ticks: { color: cores.text, font: { size: 12 } },
+                        grid: { display: false },
+                        border: { display: false }
                     },
                     y: {
                         beginAtZero: true,
+                        position: "right",
                         ticks: {
                             color: cores.text,
-                            callback: (value) => formatarMoeda.format(Number(value || 0))
+                            maxTicksLimit: 4,
+                            font: { size: 11 },
+                            callback: (value) => new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(Number(value || 0))
                         },
-                        grid: { color: cores.grid }
+                        grid: { color: cores.grid },
+                        border: { display: false }
                     }
                 }
             }

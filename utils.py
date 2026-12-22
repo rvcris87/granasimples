@@ -1345,3 +1345,56 @@ def formatar_valor_input(valor):
         return f"{float(valor or 0):.2f}".replace(".", ",")
     except (TypeError, ValueError):
         return ""
+
+
+def calcular_serie_saldo_diario(usuario_id, conn=None, hoje=None):
+    """
+    Saldo acumulado dia a dia, do primeiro lançamento até hoje, para o gráfico
+    "Saldo ao longo do tempo". Usa a mesma regra de calcular_saldo_global
+    (transações ligadas a metas ficam de fora). Dias sem lançamento repetem o
+    saldo do dia anterior.
+
+    Retorna uma lista de pares ["AAAA-MM-DD", saldo].
+    """
+    fechar_conn = conn is None
+    conn = conn or conectar()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT
+                data,
+                COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN valor ELSE -valor END), 0) AS liquido
+            FROM transacoes
+            WHERE usuario_id = %s
+              AND meta_id IS NULL
+            GROUP BY data
+            ORDER BY data
+        """, (usuario_id,))
+        linhas = cur.fetchall()
+    finally:
+        if fechar_conn:
+            conn.close()
+
+    if not linhas:
+        return []
+
+    liquido_por_dia = {}
+    for linha in linhas:
+        dia = linha["data"]
+        if isinstance(dia, datetime):
+            dia = dia.date()
+        liquido_por_dia[dia] = liquido_por_dia.get(dia, 0.0) + float(linha["liquido"] or 0)
+
+    hoje = hoje or date.today()
+    inicio = min(liquido_por_dia)
+    fim = max(hoje, max(liquido_por_dia))
+
+    serie = []
+    saldo = 0.0
+    dia = inicio
+    while dia <= fim:
+        saldo += liquido_por_dia.get(dia, 0.0)
+        serie.append([dia.isoformat(), round(saldo, 2)])
+        dia += timedelta(days=1)
+    return serie

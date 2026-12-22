@@ -13,6 +13,7 @@
 {% include '_pwa_head.html' %}
 </head>
 
+{% import "_graficos.html" as graficos %}
 <body class="dashboard-page">
 <div class="app-shell">
     <aside class="sidebar" aria-label="Navegação principal">
@@ -244,17 +245,13 @@
                 </section>
 
                 <div class="overview-layout">
-                    <section class="painel-card">
-                        <div class="painel-card-header">
-                            <div>
-                                <h2>Fluxo principal</h2>
-                                <p>Entradas e saídas no período selecionado.</p>
-                            </div>
-                            <span class="card-icon"><i class="fa-solid fa-chart-pie"></i></span>
-                        </div>
-                        <div class="grafico-box">
-                            <h3>Entradas x Saídas</h3>
-                            <canvas id="graficoResumo"></canvas>
+                    <section class="painel-card painel-grafico">
+                        <h2 class="sr-only">Saldo ao longo do tempo</h2>
+                        {{ graficos.grafico_saldo(serie_saldo or []) }}
+                        {% set uso_entradas = ((total_saidas or 0) / total_entradas * 100) if total_entradas else 0 %}
+                        <div class="uso-do-mes">
+                            <p>Neste mês saiu <strong>{{ (total_saidas or 0)|brl }}</strong> de <strong>{{ (total_entradas or 0)|brl }}</strong> que entrou{% if total_entradas %} ({{ uso_entradas|pct(0) }}){% endif %}.</p>
+                            <div class="barra-trilho" aria-hidden="true"><span class="barra-preenchida{% if uso_entradas > 100 %} is-estouro{% endif %}" style="width: {{ '%.1f'|format(100 if uso_entradas > 100 else uso_entradas) }}%"></span></div>
                         </div>
                     </section>
 
@@ -760,7 +757,7 @@
                     <div class="graficos-grid-interno">
                         <div class="grafico-box">
                             <h3>Gastos por categoria</h3>
-                            <canvas id="graficoCategorias"></canvas>
+                            {{ graficos.barras_categorias(categorias_labels or [], categorias_valores or []) }}
                         </div>
                         <div class="grafico-box">
                             <h3>Últimos 6 meses</h3>
@@ -841,6 +838,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/navegacao.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/grafico-saldo.js') }}" defer></script>
 <script type="module" src="{{ url_for('static', filename='js/figuras.js') }}"></script>
 <script src="{{ url_for('static', filename='js/prevenir-duplo-clique.js') }}" defer></script>
 
