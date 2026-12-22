@@ -1312,10 +1312,10 @@ def formatar_brl(valor, sinal=False):
         numero = 0.0
     texto = f"{abs(numero):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     if numero < 0:
-        return f"\u2212 R$ {texto}"
+        return f"\u2212 R$\u00a0{texto}"
     if sinal and numero > 0:
-        return f"+ R$ {texto}"
-    return f"R$ {texto}"
+        return f"+ R$\u00a0{texto}"
+    return f"R$\u00a0{texto}"
 
 
 def formatar_percentual(valor, casas=1):

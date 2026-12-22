@@ -202,7 +202,7 @@
                     <article class="finance-card meta-card">
                         <span>Resultado do mês</span>
                         <strong class="{% if resultado_mes < 0 %}saida{% endif %}">{{ (resultado_mes or 0)|brl }}</strong>
-                        <small>{{ mes or "mês atual" }}</small>
+                        <small>{{ mes|mes_extenso if mes else "Mês atual" }}</small>
                     </article>
 
                     <article class="finance-card entrada-card">
@@ -394,45 +394,42 @@
                                 <div class="deslize" data-deslize data-transaction-row data-type="{{ t.tipo }}" data-search="{{ (t.descricao or '')|lower }} {{ (t.categoria_nome or '')|lower }}">
                                 <button type="submit" form="excluir-transacao-{{ t.id }}" class="deslize-acao" tabindex="-1" aria-hidden="true">Apagar</button>
                                 <article class="transacao-card">
-                                    <div class="transacao-card-topo">
-                                        <p class="transacao-data">{% if t.data %}{{ t.data.strftime('%d/%m/%Y') }}{% else %}Sem data{% endif %}</p>
-                                        <span class="badge {% if t.tipo == 'entrada' %}badge-entrada{% else %}badge-saida{% endif %}">{{ "Entrada" if t.tipo == "entrada" else "Saída" }}</span>
+                                    <div class="transacao-info">
+                                        <div class="transacao-descricao">{{ t.descricao or "Sem descrição" }}</div>
+                                        <div class="transacao-meta">{{ t.categoria_nome or "Sem categoria" }} · <span class="transacao-data">{% if t.data %}{{ t.data.strftime('%d/%m/%Y') }}{% else %}sem data{% endif %}</span></div>
                                     </div>
-                                    <div class="transacao-descricao">{{ t.descricao or "Sem descrição" }}</div>
-                                    <div class="transacao-meta">{{ t.categoria_nome or "Sem categoria" }}</div>
                                     <div class="transacao-lado-direito">
-                                        <strong class="{% if t.tipo == 'entrada' %}entrada{% else %}saida{% endif %}">{% if t.tipo == "entrada" %}+{% else %}−{% endif %} {{ (t.valor or 0)|brl }}</strong>
+                                        <strong class="transacao-valor {% if t.tipo == 'entrada' %}entrada{% else %}saida{% endif %}"><span class="sr-only">{{ "Entrada" if t.tipo == "entrada" else "Saída" }}: </span>{% if t.tipo == "entrada" %}+{% else %}−{% endif %} {{ (t.valor or 0)|brl }}</strong>
                                         <div class="table-actions">
-                                            <details class="editar-transacao">
-                                                <summary class="btn-icon" aria-label="Editar transação"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#pencil"></use></svg></summary>
-                                                <form method="POST" action="{{ url_for('transacoes.editar_transacao', transacao_id=t.id) }}">
-                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                    <div class="grupo-ajustes">
-                                                        <label class="campo"><span>Descrição</span><input type="text" name="descricao" value="{{ t.descricao or '' }}" placeholder="Descrição" required></label>
-                                                        <label class="campo"><span>Valor (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor" value="{{ t.valor|valor_input }}" placeholder="0,00" required></label>
-                                                        <label class="campo"><span>Tipo</span><select name="tipo" required>
-                                                        <option value="entrada" {% if t.tipo == "entrada" %}selected{% endif %}>Entrada</option>
-                                                        <option value="saida" {% if t.tipo == "saida" %}selected{% endif %}>Saída</option>
-                                                    </select></label>
-                                                        <label class="campo"><span>Categoria</span><select name="categoria_id">
-                                                        <option value="">Categoria</option>
-                                                        {% for c in categorias %}
-                                                        <option value="{{ c.id }}" data-tipo="{{ c.tipo }}" {% if t.categoria_id == c.id %}selected{% endif %}>{{ c.nome }}</option>
-                                                        {% endfor %}
-                                                    </select></label>
-                                                        <label class="campo"><span>Data</span><input type="date" name="data" value="{{ t.data.strftime('%Y-%m-%d') if t.data else '' }}" required></label>
-                                                    </div>
-                                                    
-                                                    
-                                                    <button type="submit" class="btn">Salvar</button>
-                                                </form>
-                                            </details>
+                                            <button type="button" class="btn-icon btn-icon-leve" aria-label="Editar transação" aria-expanded="false" aria-controls="editar-transacao-{{ t.id }}" data-alternar-edicao><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#pencil"></use></svg></button>
                                             <form method="POST" action="{{ url_for('transacoes.excluir_transacao', transacao_id=t.id) }}" class="form-excluir-transacao" id="excluir-transacao-{{ t.id }}" data-confirm-form>
                                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <button type="submit" class="btn-icon btn-icon-danger" data-confirm-message="Excluir esta transação? Essa ação não poderá ser desfeita." title="Excluir"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
+                                                <button type="submit" class="btn-icon btn-icon-leve btn-icon-danger" data-confirm-message="Excluir esta transação? Essa ação não poderá ser desfeita." aria-label="Excluir transação"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#trash-2"></use></svg></button>
                                             </form>
                                         </div>
                                     </div>
+                                    <form method="POST" action="{{ url_for('transacoes.editar_transacao', transacao_id=t.id) }}" class="transacao-editar" id="editar-transacao-{{ t.id }}" hidden>
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <div class="grupo-ajustes">
+                                            <label class="campo"><span>Descrição</span><input type="text" name="descricao" value="{{ t.descricao or '' }}" placeholder="Descrição" required></label>
+                                            <label class="campo"><span>Valor (R$)</span><input type="text" inputmode="decimal" autocomplete="off" name="valor" value="{{ t.valor|valor_input }}" placeholder="0,00" required></label>
+                                            <label class="campo"><span>Tipo</span><select name="tipo" required>
+                                                <option value="entrada" {% if t.tipo == "entrada" %}selected{% endif %}>Entrada</option>
+                                                <option value="saida" {% if t.tipo == "saida" %}selected{% endif %}>Saída</option>
+                                            </select></label>
+                                            <label class="campo"><span>Categoria</span><select name="categoria_id">
+                                                <option value="">Sem categoria</option>
+                                                {% for c in categorias %}
+                                                <option value="{{ c.id }}" data-tipo="{{ c.tipo }}" {% if t.categoria_id == c.id %}selected{% endif %}>{{ c.nome }}</option>
+                                                {% endfor %}
+                                            </select></label>
+                                            <label class="campo"><span>Data</span><input type="date" name="data" value="{{ t.data.strftime('%Y-%m-%d') if t.data else '' }}" required></label>
+                                        </div>
+                                        <div class="transacao-editar-acoes">
+                                            <button type="button" class="btn btn-secundario" data-cancelar-edicao>Cancelar</button>
+                                            <button type="submit" class="btn">Salvar</button>
+                                        </div>
+                                    </form>
                                 </article>
                                 </div>
                             {% endfor %}

@@ -1813,3 +1813,188 @@ dialog.sheet .grupo-ajustes,
 .form-criar-meta .form-grupo {
     display: block;
 }
+
+/* ---------------------------------------------------------------------------
+ * Valores dos cartões numa linha só, do tamanho que couber
+ * ------------------------------------------------------------------------- */
+
+.finance-card {
+    container-type: inline-size;
+}
+
+.finance-card strong {
+    font-size: clamp(1.25rem, 2.2vw, 2rem);
+    font-size: clamp(1.25rem, 12cqi, 2rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.saldo-card.destaque-card strong {
+    font-size: clamp(1.75rem, 3.2vw, 3rem);
+    font-size: clamp(1.75rem, 10.5cqi, 3rem);
+    letter-spacing: -0.03em;
+}
+
+/* ---------------------------------------------------------------------------
+ * Linha de transação no estilo iOS
+ * ------------------------------------------------------------------------- */
+
+.transacoes-lista .transacao-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    min-height: 60px;
+    padding: 10px 8px 10px 16px;
+}
+
+.transacao-info {
+    min-width: 0;
+}
+
+.transacoes-lista .transacao-descricao {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transacoes-lista .transacao-meta {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.transacoes-lista .transacao-data {
+    color: inherit;
+    font-size: inherit;
+    font-weight: 400;
+}
+
+.transacoes-lista .transacao-lado-direito {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.transacao-valor {
+    margin-right: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.transacao-valor.saida {
+    color: var(--text);
+}
+
+.transacao-valor.entrada {
+    color: var(--green-ink);
+}
+
+[data-theme="dark"] .transacao-valor.entrada {
+    color: #34d399;
+}
+
+.transacoes-lista .table-actions {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.transacoes-lista .table-actions form {
+    margin: 0;
+}
+
+/* Botões de ícone: círculos leves, sem caixa pesada */
+.btn-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--preenchimento);
+    color: var(--accent);
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease);
+}
+
+[data-theme="dark"] .btn-icon {
+    color: #34d399;
+}
+
+.btn-icon:hover {
+    transform: none;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.btn-icon.btn-icon-danger,
+[data-theme="dark"] .btn-icon.btn-icon-danger {
+    color: var(--red);
+}
+
+.btn-icon.btn-icon-danger:hover {
+    background: color-mix(in srgb, var(--red) 14%, transparent);
+}
+
+.btn-icon-leve {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+}
+
+.btn-icon-leve .icone {
+    width: 19px;
+    height: 19px;
+}
+
+summary.btn-icon,
+summary.meta-menu-btn {
+    list-style: none;
+}
+
+summary.btn-icon::-webkit-details-marker,
+summary.meta-menu-btn::-webkit-details-marker {
+    display: none;
+}
+
+.btn-icon[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Edição aberta logo abaixo da linha */
+.transacao-editar {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 12px;
+    margin: 10px 8px 6px 0;
+}
+
+.transacao-editar[hidden] {
+    display: none;
+}
+
+.transacao-editar .grupo-ajustes {
+    background: var(--surface);
+}
+
+[data-theme="dark"] .transacao-editar .grupo-ajustes {
+    background: var(--surface-strong, #3a3a3c);
+}
+
+.transacao-editar-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

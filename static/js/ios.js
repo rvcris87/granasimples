@@ -63,7 +63,11 @@
             let decidido = false;
 
             card.addEventListener("touchstart", (e) => {
-                if (e.touches.length !== 1) return;
+                if (e.touches.length !== 1 || item.classList.contains("is-editando")) {
+                    decidido = true;
+                    arrastando = false;
+                    return;
+                }
                 if (aberto && aberto !== item) fechar(aberto);
                 inicioX = e.touches[0].clientX;
                 inicioY = e.touches[0].clientY;
@@ -136,6 +140,38 @@
         });
     }
 
+    function edicaoDeTransacoes() {
+        document.querySelectorAll("[data-alternar-edicao]").forEach((botao) => {
+            const form = document.getElementById(botao.getAttribute("aria-controls"));
+            if (!form) return;
+            const item = botao.closest("[data-deslize]");
+            const definir = (aberto) => {
+                form.hidden = !aberto;
+                botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+                if (item) item.classList.toggle("is-editando", aberto);
+                if (aberto) {
+                    const primeiro = form.querySelector("input:not([type=hidden]), select");
+                    if (primeiro) primeiro.focus();
+                }
+            };
+            botao.addEventListener("click", () => definir(form.hidden));
+            const cancelar = form.querySelector("[data-cancelar-edicao]");
+            if (cancelar) {
+                cancelar.addEventListener("click", () => {
+                    form.reset();
+                    definir(false);
+                    botao.focus();
+                });
+            }
+            form.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    definir(false);
+                    botao.focus();
+                }
+            });
+        });
+    }
+
     let iniciado = false;
 
     function iniciar() {
@@ -144,6 +180,7 @@
         tituloQueEncolhe();
         deslizarParaApagar();
         interruptores();
+        edicaoDeTransacoes();
     }
 
     if (document.readyState === "loading") {

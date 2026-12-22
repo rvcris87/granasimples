@@ -415,7 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("familia_categoria")
         );
 
-        document.querySelectorAll(".editar-transacao form").forEach((form) => {
+        document.querySelectorAll(".editar-transacao form, form.transacao-editar").forEach((form) => {
             filtrarCategorias(
                 form.querySelector('select[name="tipo"]'),
                 form.querySelector('select[name="categoria_id"]')
