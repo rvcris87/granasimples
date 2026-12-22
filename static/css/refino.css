@@ -2412,3 +2412,12 @@ dialog.sheet .grupo-ajustes,
     background: var(--preenchimento);
     box-shadow: none;
 }
+
+/* Os dígitos que giram são spans dentro do valor: herdam o tamanho e a cor
+   do número, e não a regra das legendas dos cartões (.finance-card span). */
+.finance-card strong span {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+}
