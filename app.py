@@ -7,6 +7,7 @@ from flask_wtf.csrf import CSRFProtect, CSRFError
 from psycopg2 import OperationalError
 
 from db import DatabaseConfigError
+from utils import formatar_brl, formatar_mes_extenso, formatar_percentual, formatar_valor_input
 
 from routes import (
     auth_bp,
@@ -48,6 +49,17 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=2)
 app.config["SESSION_COOKIE_SECURE"] = is_production
 app.config["PROPAGATE_EXCEPTIONS"] = False
+
+app.jinja_env.filters["brl"] = formatar_brl
+app.jinja_env.filters["pct"] = formatar_percentual
+app.jinja_env.filters["mes_extenso"] = formatar_mes_extenso
+app.jinja_env.filters["valor_input"] = formatar_valor_input
+
+
+@app.context_processor
+def injetar_icones():
+    """Caminho do arquivo com os ícones finos (Lucide), usado como <use href>."""
+    return {"icones_url": url_for("static", filename="icons/icones.svg")}
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(dashboard_bp)

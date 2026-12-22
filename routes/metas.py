@@ -4,7 +4,7 @@ from flask import Blueprint, request, session
 
 from decorators import login_required
 from db import conectar
-from utils import normalizar_texto, redirecionar_dashboard
+from utils import normalizar_texto, normalizar_valor_br, redirecionar_dashboard
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ def validar_titulo(titulo):
 
 def parse_valor(valor):
     try:
-        valor_decimal = Decimal(valor.replace(",", "."))
+        valor_decimal = Decimal(normalizar_valor_br(valor))
     except (InvalidOperation, AttributeError):
         return None, "Valor inválido."
 

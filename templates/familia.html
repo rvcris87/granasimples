@@ -2,18 +2,18 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Família - GranaSimples</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/gastos-fixos.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/familia.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 {% include '_pwa_head.html' %}
 </head>
 
 <body class="dashboard-page familia-page">
 <main class="dashboard-main">
+    <div class="barra-compacta" data-barra-compacta aria-hidden="true"><span>Família · {{ mes|mes_extenso }}</span></div>
     <div class="dashboard-container">
         {% with mensagens = get_flashed_messages(with_categories=true) %}
           {% if mensagens %}
@@ -27,20 +27,19 @@
 
         <header class="topbar">
             <div class="topbar-text">
-                <p class="section-eyebrow">GranaSimples · Família</p>
-                <h1>Olá, {{ nome }}</h1>
-                <p>Aqui você registra a renda e as despesas da casa.</p>
+                <h1>{{ mes|mes_extenso }}</h1>
+                <p>Olá, {{ nome }}. Aqui ficam a renda e as despesas da casa.</p>
             </div>
 
             <div class="topbar-actions familia-topbar-actions">
                 <form method="GET" action="{{ url_for('familia.pagina') }}" class="topbar-filter">
                     <input type="month" name="mes" value="{{ mes }}" aria-label="Filtrar por mês">
-                    <button class="btn" type="submit"><i class="fa-solid fa-filter"></i> Filtrar</button>
+                    <button class="btn" type="submit"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#funnel"></use></svg> Filtrar</button>
                 </form>
-                <button class="btn btn-secundario" type="button" data-theme-toggle aria-label="Alternar tema"><i class="fa-solid fa-circle-half-stroke"></i></button>
+                <button class="btn btn-secundario" type="button" data-theme-toggle aria-label="Alternar tema"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#sun-moon"></use></svg></button>
                 <form method="POST" action="{{ url_for('auth.logout') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-secundario"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+                    <button type="submit" class="btn btn-secundario"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#log-out"></use></svg> Sair</button>
                 </form>
             </div>
         </header>
@@ -54,6 +53,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/ios.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/animacoes.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/prevenir-duplo-clique.js') }}" defer></script>
 </body>
 </html>

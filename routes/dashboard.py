@@ -17,6 +17,7 @@ from utils import (
     buscar_uso_categorias,
     buscar_movimentacoes_metas,
     calcular_saldo_global,
+    calcular_serie_saldo_diario,
     buscar_transacoes_recentes,
     calcular_dados_familia,
     dados_familia_vazios,
@@ -82,6 +83,7 @@ def app_dashboard():
         lancamentos_pendentes = verificar_lancamentos_pendentes(usuario_id, mes_referencia=mes, conn=conn) or {"possui_pendentes": False, "quantidade": 0, "mensagem": ""}
         inteligencia = obter_inteligencia_financeira(usuario_id, mes_referencia=mes, conn=conn)
         dados_globais = calcular_saldo_global(usuario_id, conn=conn)
+        serie_saldo = calcular_serie_saldo_diario(usuario_id, conn=conn)
         transacoes_recentes = buscar_transacoes_recentes(usuario_id, limite=20, conn=conn)
 
         # Verificar se o usuário já aceitou os termos de LGPD
@@ -163,6 +165,7 @@ def app_dashboard():
         resultado_mes=float(dados.get("saldo", 0) or 0),
         saldo=float(dados.get("saldo", 0) or 0),
         saldo_global=float(dados_globais.get("saldo_global", 0) or 0),
+        serie_saldo=serie_saldo,
         saldo_disponivel=float(dados_globais.get("saldo_global", 0) or 0) - float(sum(m["valor_atual"] or 0 for m in dados.get("metas", []))),
         categorias_labels=dados.get("categorias_labels", []),
         categorias_valores=dados.get("categorias_valores", []),

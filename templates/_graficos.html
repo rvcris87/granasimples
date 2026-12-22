@@ -1,0 +1,57 @@
+{# Gráficos do GranaSimples: saldo ao longo do tempo e barras por categoria. #}
+
+{% macro grafico_saldo(serie, id="grafico-saldo", compacto=false) %}
+<div class="grafico-saldo{% if compacto %} is-compacto{% endif %}" id="{{ id }}" data-grafico-saldo data-periodo="3M" data-serie='{{ serie | tojson }}'>
+    <div class="grafico-cabecalho">
+        <div class="grafico-cotacao">
+            <p class="grafico-titulo">Saldo acumulado</p>
+            <p class="grafico-valor" data-grafico-valor>{{ (serie[-1][1] if serie else 0)|brl }}</p>
+            <p class="grafico-variacao-linha"><span data-grafico-variacao></span> <span class="grafico-data" data-grafico-data></span></p>
+        </div>
+        <div class="periodo" role="tablist" aria-label="Período do gráfico" data-grafico-periodos></div>
+    </div>
+    <div class="grafico-area" data-grafico-area></div>
+    <p class="sr-only" data-grafico-resumo></p>
+    <div class="grafico-vazio">
+        <svg viewBox="0 0 320 90" aria-hidden="true" class="grafico-vazio-fantasma"><path d="M0 70 C40 66 60 40 100 48 S160 72 200 44 S270 20 320 30" fill="none"/></svg>
+        <p class="grafico-vazio-titulo">Sem lançamentos ainda</p>
+        <p class="grafico-vazio-texto">Quando você lançar entradas e saídas, a curva do seu saldo aparece aqui.</p>
+    </div>
+    <noscript><p class="grafico-vazio-texto">O gráfico precisa de JavaScript ligado.</p></noscript>
+</div>
+{% endmacro %}
+
+{% macro barras_categorias(labels, valores, vazio_texto="Nenhum gasto por categoria neste período.", limite=8) %}
+{% set pares = [] %}
+{% for i in range(labels|length) %}{% if valores[i] and valores[i] > 0 %}{% set _ = pares.append((labels[i], valores[i]|float)) %}{% endif %}{% endfor %}
+{% set pares = pares|sort(attribute='1', reverse=true) %}
+{% if pares %}
+    {% set total = pares|sum(attribute='1') %}
+    {% set maior = pares[0][1] %}
+    {% set visiveis = pares[:limite] %}
+    {% set resto = pares[limite:]|sum(attribute='1') %}
+    <ol class="barras-categorias">
+        {% for nome, valor in visiveis %}
+        <li class="barra-linha{% if loop.first %} is-maior{% endif %}">
+            <div class="barra-texto">
+                <span class="barra-nome">{{ nome }}</span>
+                <span class="barra-valor">{{ valor|brl }} <small>{{ (valor / total * 100)|pct(0) }}</small></span>
+            </div>
+            <div class="barra-trilho" aria-hidden="true"><span class="barra-preenchida" style="width: {{ '%.1f'|format(valor / maior * 100) }}%"></span></div>
+        </li>
+        {% endfor %}
+        {% if resto > 0 %}
+        <li class="barra-linha">
+            <div class="barra-texto">
+                <span class="barra-nome">Outras ({{ pares|length - limite }})</span>
+                <span class="barra-valor">{{ resto|brl }} <small>{{ (resto / total * 100)|pct(0) }}</small></span>
+            </div>
+            <div class="barra-trilho" aria-hidden="true"><span class="barra-preenchida" style="width: {{ '%.1f'|format(resto / maior * 100 if resto < maior else 100) }}%"></span></div>
+        </li>
+        {% endif %}
+    </ol>
+    <p class="barras-total">Total: <strong>{{ total|brl }}</strong></p>
+{% else %}
+    <p class="vazio">{{ vazio_texto }}</p>
+{% endif %}
+{% endmacro %}

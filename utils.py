@@ -260,13 +260,13 @@ def calcular_dados_dashboard(usuario_id, mes="", conn=None):
         # Gerar mensagem de comparação
         if saidas_anterior > 0:
             if comparacao_percentual > 0:
-                mensagem_comparacao = f"📈 Você gastou {abs(comparacao_percentual):.0f}% mais que mês passado"
+                mensagem_comparacao = f"Você gastou {abs(comparacao_percentual):.0f}% mais que mês passado"
             elif comparacao_percentual < 0:
-                mensagem_comparacao = f"📉 Você reduziu seus gastos em {abs(comparacao_percentual):.0f}% em relação ao mês passado"
+                mensagem_comparacao = f"Você reduziu seus gastos em {abs(comparacao_percentual):.0f}% em relação ao mês passado"
             else:
-                mensagem_comparacao = "➡️ Seus gastos foram iguais ao mês passado"
+                mensagem_comparacao = "Seus gastos foram iguais ao mês passado"
         elif total_saidas > 0 and saidas_anterior == 0:
-            mensagem_comparacao = "📈 Você teve gastos este mês (nenhum gasto no mês anterior)"
+            mensagem_comparacao = "Você teve gastos este mês (nenhum gasto no mês anterior)"
     
     # 2. Maior categoria de gasto
     if dados_categorias:
@@ -275,10 +275,10 @@ def calcular_dados_dashboard(usuario_id, mes="", conn=None):
     
     # 3. Alertas
     if total_saidas > total_entradas and total_entradas > 0:
-        alertas.append("⚠️ Suas saídas estão maiores que suas entradas")
+        alertas.append("Suas saídas estão maiores que suas entradas")
     
     if mes and comparacao_percentual > 20:
-        alertas.append("🔥 Seus gastos aumentaram significativamente (>20%)")
+        alertas.append("Seus gastos aumentaram significativamente (>20%)")
     
     if total_saidas == 0 and total_entradas == 0 and mes:
         alertas.append("ℹ️ Você não registrou movimentações neste período")
@@ -297,7 +297,7 @@ def calcular_dados_dashboard(usuario_id, mes="", conn=None):
             insights.append("Seu saldo está zerado neste período.")
 
         if dados_categorias:
-            insights.append(f"Sua maior categoria de gasto foi {maior_categoria}: R$ {maior_valor:.2f}.")
+            insights.append(f"Sua maior categoria de gasto foi {maior_categoria}: {formatar_brl(maior_valor)}.")
 
     if fechar_conn:
         conn.close()
@@ -662,13 +662,13 @@ def calcular_previsao_gastos(usuario_id, mes_referencia=None, conn=None):
         media_previsao = sum(gastos) / len(gastos)
         if referencia == hoje_atual:
             label = "Previsão de gastos"
-            mensagem = f"Com base nos últimos 3 meses, sua previsão para o próximo período é R$ {media_previsao:.2f}."
+            mensagem = f"Com base nos últimos 3 meses, sua previsão para o próximo período é {formatar_brl(media_previsao)}."
         elif referencia < hoje_atual:
             label = "Estimativa para este período"
-            mensagem = f"Com base nos 3 meses anteriores, o gasto esperado para este mês era R$ {media_previsao:.2f}."
+            mensagem = f"Com base nos 3 meses anteriores, o gasto esperado para este mês era {formatar_brl(media_previsao)}."
         else:
             label = "Estimativa para o período selecionado"
-            mensagem = f"Com base nos 3 meses anteriores ao selecionado, a estimativa para o período selecionado é R$ {media_previsao:.2f}."
+            mensagem = f"Com base nos 3 meses anteriores ao selecionado, a estimativa para o período selecionado é {formatar_brl(media_previsao)}."
     else:
         media_previsao = 0
         if referencia == hoje_atual:
@@ -724,12 +724,12 @@ def calcular_alertas_metas(usuario_id, conn=None):
             excesso = valor_atual - valor_meta
             alertas_metas.append({
                 "tipo": "erro",
-                "mensagem": f"🚨 Você ultrapassou a meta de {titulo} em R$ {excesso:.2f}"
+                "mensagem": f"Você ultrapassou a meta de {titulo} em {formatar_brl(excesso)}"
             })
         elif percentual >= 80:
             alertas_metas.append({
                 "tipo": "aviso",
-                "mensagem": f"⚠️ Você já usou {percentual:.0f}% da meta de {titulo}"
+                "mensagem": f"Você já usou {percentual:.0f}% da meta de {titulo}"
             })
 
     if fechar_conn:
@@ -836,7 +836,7 @@ def calcular_insights_gastos_fixos(usuario_id, total_saidas, conn=None):
     if quantidade_gastos_fixos == 0:
         mensagem_gastos_fixos = "Você não tem gastos fixos registrados."
     else:
-        mensagem_gastos_fixos = f"Seus gastos fixos totalizam R$ {total_gastos_fixos:.2f}/mês"
+        mensagem_gastos_fixos = f"Seus gastos fixos totalizam {formatar_brl(total_gastos_fixos)}/mês"
         
         if percentual_gastos_fixos > 0:
             mensagem_gastos_fixos += f" ({percentual_gastos_fixos:.1f}% das suas saídas)"
@@ -848,9 +848,9 @@ def calcular_insights_gastos_fixos(usuario_id, total_saidas, conn=None):
         
         # AlertasOkay
         if percentual_gastos_fixos > 60:
-            alertas_gastos_fixos.append(f"🔴 Seus gastos fixos comprometem {percentual_gastos_fixos:.0f}% das suas saídas!")
+            alertas_gastos_fixos.append(f"Seus gastos fixos comprometem {percentual_gastos_fixos:.0f}% das suas saídas.")
         elif percentual_gastos_fixos > 40:
-            alertas_gastos_fixos.append(f"🟡 Seus gastos fixos representam {percentual_gastos_fixos:.0f}% das suas saídas.")
+            alertas_gastos_fixos.append(f"Seus gastos fixos representam {percentual_gastos_fixos:.0f}% das suas saídas.")
     
     if fechar_conn:
         conn.close()
@@ -1274,3 +1274,127 @@ def buscar_contas_familia(familia_id, cur):
         ORDER BY nome
     """, (familia_id,))
     return cur.fetchall()
+
+
+# --- Formato brasileiro de valores -------------------------------------------
+
+_MESES_PT = [
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+]
+
+
+def normalizar_valor_br(texto):
+    """Converte '1.234,56', '1234,56' ou '1234.56' para '1234.56'.
+
+    Devolve a string pronta para float()/Decimal(), sem validar o número.
+    """
+    if texto is None:
+        return ""
+    valor = str(texto).strip().replace("R$", "").replace(" ", "").replace("\u00a0", "")
+    if "," in valor:
+        # Vírgula é o decimal: pontos são separador de milhar.
+        valor = valor.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(\.\d{3})+", valor):
+        # Só pontos em grupos de 3 (ex.: 1.234): separador de milhar.
+        valor = valor.replace(".", "")
+    return valor
+
+
+def formatar_brl(valor, sinal=False):
+    """Formata como moeda brasileira: R$ 1.234,56.
+
+    Com sinal=True, positivos ganham '+' e negativos '−' antes do R$.
+    """
+    try:
+        numero = float(valor or 0)
+    except (TypeError, ValueError):
+        numero = 0.0
+    texto = f"{abs(numero):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    if numero < 0:
+        return f"\u2212 R$\u00a0{texto}"
+    if sinal and numero > 0:
+        return f"+ R$\u00a0{texto}"
+    return f"R$\u00a0{texto}"
+
+
+def formatar_percentual(valor, casas=1):
+    try:
+        numero = float(valor or 0)
+    except (TypeError, ValueError):
+        numero = 0.0
+    return f"{numero:.{casas}f}".replace(".", ",") + "%"
+
+
+def formatar_mes_extenso(mes):
+    """'2026-12' -> 'Dezembro de 2026'. Vazio devolve o mês atual."""
+    try:
+        ano, numero = (int(p) for p in str(mes).split("-")[:2])
+    except (TypeError, ValueError):
+        hoje = date.today()
+        ano, numero = hoje.year, hoje.month
+    if not 1 <= numero <= 12:
+        hoje = date.today()
+        ano, numero = hoje.year, hoje.month
+    return f"{_MESES_PT[numero - 1].capitalize()} de {ano}"
+
+
+def formatar_valor_input(valor):
+    """Valor para preencher um campo de formulário: 1234.5 -> '1234,50'."""
+    try:
+        return f"{float(valor or 0):.2f}".replace(".", ",")
+    except (TypeError, ValueError):
+        return ""
+
+
+def calcular_serie_saldo_diario(usuario_id, conn=None, hoje=None):
+    """
+    Saldo acumulado dia a dia, do primeiro lançamento até hoje, para o gráfico
+    "Saldo ao longo do tempo". Usa a mesma regra de calcular_saldo_global
+    (transações ligadas a metas ficam de fora). Dias sem lançamento repetem o
+    saldo do dia anterior.
+
+    Retorna uma lista de pares ["AAAA-MM-DD", saldo].
+    """
+    fechar_conn = conn is None
+    conn = conn or conectar()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT
+                data,
+                COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN valor ELSE -valor END), 0) AS liquido
+            FROM transacoes
+            WHERE usuario_id = %s
+              AND meta_id IS NULL
+            GROUP BY data
+            ORDER BY data
+        """, (usuario_id,))
+        linhas = cur.fetchall()
+    finally:
+        if fechar_conn:
+            conn.close()
+
+    if not linhas:
+        return []
+
+    liquido_por_dia = {}
+    for linha in linhas:
+        dia = linha["data"]
+        if isinstance(dia, datetime):
+            dia = dia.date()
+        liquido_por_dia[dia] = liquido_por_dia.get(dia, 0.0) + float(linha["liquido"] or 0)
+
+    hoje = hoje or date.today()
+    inicio = min(liquido_por_dia)
+    fim = max(hoje, max(liquido_por_dia))
+
+    serie = []
+    saldo = 0.0
+    dia = inicio
+    while dia <= fim:
+        saldo += liquido_por_dia.get(dia, 0.0)
+        serie.append([dia.isoformat(), round(saldo, 2)])
+        dia += timedelta(days=1)
+    return serie
