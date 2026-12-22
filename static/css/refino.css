@@ -1005,3 +1005,147 @@ dialog.sheet::backdrop {
 .grafico-box:has(> .vazio) {
     min-height: 0;
 }
+
+/* ---------------------------------------------------------------------------
+ * Paleta mais leve (pedido da Cris: o site estava escuro e pesado)
+ * Claro é o padrão. O escuro fica cinza-grafite suave, sem o azul-marinho.
+ * Sem bolinhas decorativas, sem degradês e com sombras discretas.
+ * ------------------------------------------------------------------------- */
+
+:root {
+    --bg: #f6f7f9;
+    --bg-soft: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f3f4f6;
+    --surface-strong: #e7e9ed;
+    --text: #18181b;
+    --muted: #61646b;
+    --border: rgba(24, 24, 27, 0.08);
+    --border-strong: rgba(24, 24, 27, 0.14);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-saldo: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] {
+    --bg: #18191c;
+    --bg-soft: #18191c;
+    --surface: #202125;
+    --surface-2: #292a2f;
+    --surface-strong: #33343a;
+    --text: #ececee;
+    --muted: #a3a4ab;
+    --border: rgba(236, 236, 238, 0.08);
+    --border-strong: rgba(236, 236, 238, 0.14);
+    --shadow-sm: none;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shadow-saldo: none;
+    --graf-trilho: rgba(255, 255, 255, 0.07);
+}
+
+/* As bolinhas coloridas no canto dos cards */
+.finance-card::after,
+.finance-card.saida-card::after,
+.finance-card.saldo-card::after,
+.finance-card.meta-card::after {
+    content: none;
+}
+
+/* Cards planos: fundo branco, borda fina, sem subir ao passar o mouse */
+.finance-card,
+.painel-card,
+.inteligencia-section {
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.finance-card:hover,
+.painel-card:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+    border-color: var(--border-strong);
+}
+
+.saldo-card.destaque-card {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+}
+
+.destaque-card {
+    border-color: var(--border-strong);
+}
+
+/* Ícones dos cards em cinza, sem quadradinho verde */
+.inteligencia-badge,
+.card-icon {
+    background: var(--surface-2);
+    color: var(--muted);
+}
+
+.sidebar {
+    background: var(--surface);
+}
+
+.nav-icon:hover,
+.nav-icon.ativo {
+    background: var(--surface-2);
+    color: var(--green-ink);
+}
+
+.progresso-meta {
+    background: var(--accent);
+}
+
+.btn-salvar {
+    background: var(--accent);
+}
+
+.grafico-box {
+    background: var(--surface);
+}
+
+.insight-item,
+.insights-classicos p,
+.gasto-fixo-item,
+.meta-item,
+.lancamentos-pendentes,
+.lancamentos-ok {
+    border-radius: 12px;
+}
+
+/* Verde da marca mais profundo (esmeralda), que lê como sóbrio no claro. */
+:root {
+    --green: #059669;
+    --green-strong: #047857;
+    --red: #e11d48;
+    --accent: #047857;
+    --on-accent: #ffffff;
+    --green-ink: #047857;
+    --red-ink: #be123c;
+}
+
+[data-theme="dark"] {
+    --green: #34d399;
+    --green-strong: #10b981;
+    --red: #fb7185;
+    --accent: #34d399;
+    --on-accent: #052e16;
+    --green-ink: #34d399;
+    --red-ink: #fb7185;
+}
+
+.topbar-text h1 {
+    letter-spacing: -0.02em;
+}
+
+.painel-card,
+.inteligencia-section {
+    border-radius: var(--radius-panel);
+}
+
+.finance-card {
+    border-radius: var(--radius-card);
+}

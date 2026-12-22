@@ -1,11 +1,11 @@
 (function () {
     const storageKey = "granasimples-theme";
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
     function getInitialTheme() {
         const savedTheme = localStorage.getItem(storageKey);
         if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
-        return prefersDark.matches ? "dark" : "light";
+        // O tema claro é o padrão; o escuro fica a um toque, em Mais.
+        return "light";
     }
 
     function applyTheme(theme) {
