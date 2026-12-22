@@ -1266,6 +1266,28 @@ def buscar_nomes_bloqueados(familia_id, cur):
     return cur.fetchall()
 
 
+def nomes_bloqueados_da_conta(usuario_id, cur):
+    """Nomes normalizados que não podem entrar nas transações desta conta."""
+    try:
+        cur.execute("""
+            SELECT nome_normalizado
+            FROM conta_nomes_bloqueados
+            WHERE usuario_id = %s
+        """, (usuario_id,))
+    except Exception:
+        # Banco ainda sem a migração: nenhum nome bloqueado.
+        cur.connection.rollback()
+        return []
+    return [linha["nome_normalizado"] for linha in cur.fetchall()]
+
+
+def descricao_bloqueada_na_conta(usuario_id, descricao, cur):
+    return texto_tem_nome_bloqueado(descricao, nomes_bloqueados_da_conta(usuario_id, cur))
+
+
+MENSAGEM_NOME_BLOQUEADO_CONTA = "Esse lançamento não pode entrar nesta conta."
+
+
 def buscar_contas_familia(familia_id, cur):
     cur.execute("""
         SELECT id, nome, email, created_at

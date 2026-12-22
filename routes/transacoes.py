@@ -3,7 +3,12 @@ import logging
 from decorators import login_required
 from db import conectar
 from datetime import datetime
-from utils import normalizar_valor_br, redirecionar_dashboard
+from utils import (
+    MENSAGEM_NOME_BLOQUEADO_CONTA,
+    descricao_bloqueada_na_conta,
+    normalizar_valor_br,
+    redirecionar_dashboard,
+)
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -66,6 +71,9 @@ def add_transacao():
     try:
         conn = conectar()
         cur = conn.cursor()
+
+        if descricao_bloqueada_na_conta(usuario_id, descricao, cur):
+            return redirecionar_dashboard(MENSAGEM_NOME_BLOQUEADO_CONTA, "erro")
 
         if categoria_id:
             cur.execute("""
@@ -138,6 +146,9 @@ def editar_transacao(transacao_id):
 
         if not transacao:
             return redirecionar_dashboard("Transação não encontrada.", "erro")
+
+        if descricao_bloqueada_na_conta(usuario_id, descricao, cur):
+            return redirecionar_dashboard(MENSAGEM_NOME_BLOQUEADO_CONTA, "erro")
 
         if categoria_id:
             cur.execute("""
