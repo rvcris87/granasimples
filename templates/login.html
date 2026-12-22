@@ -25,12 +25,7 @@
     <h1>Entrar</h1>
     <p>Acesse sua conta para continuar</p>
 
-    {% if erro %}
-        <div class="toast toast-erro">{{ erro }}</div>
-    {% endif %}
-    {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
-        <div class="toast toast-{{ 'sucesso' if categoria == 'sucesso' else 'erro' }}">{{ mensagem }}</div>
-    {% endfor %}
+    {% include '_avisos_auth.html' %}
 
     <form method="POST" action="{{ url_for('auth.login') }}">
         <input type='hidden' name="csrf_token" value="{{ csrf_token() }}">
@@ -50,6 +45,10 @@
 
         <button type="submit" class="btn">Entrar</button>
     </form>
+
+    <p class="auth-footer auth-esqueci">
+        <a href="{{ url_for('auth.esqueci_senha') }}">Esqueci a senha</a>
+    </p>
 
     <p class="auth-footer">
         Não tem conta?
