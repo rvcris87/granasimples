@@ -1,10 +1,13 @@
 import hashlib
+import os
+import secrets
 from flask import Blueprint, flash, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
 import psycopg2
 
 from db import conectar
+from email_envio import email_configurado, enviar_email
 from decorators import is_safe_url, login_required
 from utils import (
     email_valido,
@@ -243,6 +246,87 @@ def redefinir_senha(token):
             raise
         return render_template("redefinir_senha.html", valido=True,
                                erro="Não foi possível salvar a senha. Tente novamente.")
+    finally:
+        if conn:
+            conn.close()
+
+
+LINKS_POR_HORA = 3
+
+
+@auth_bp.route("/esqueci-senha", methods=["GET", "POST"])
+def esqueci_senha():
+    if request.method == "GET":
+        return render_template("esqueci_senha.html")
+
+    email = request.form.get("email", "").strip().lower()
+    if not email_valido(email):
+        return render_template("esqueci_senha.html", erro="Digite um email válido.", email=email)
+
+    if not email_configurado():
+        logger.error("Esqueci a senha: envio de email não configurado (SMTP_*).")
+        return render_template(
+            "esqueci_senha.html",
+            erro="O envio de email ainda não está ativado. Tente de novo mais tarde.",
+            email=email,
+        )
+
+    conn = None
+    try:
+        conn = conectar()
+        cur = conn.cursor()
+        cur.execute("SELECT id, nome FROM usuarios WHERE email = %s", (email,))
+        usuario = cur.fetchone()
+
+        # A resposta é a mesma com ou sem conta, para não revelar quem está cadastrado.
+        if usuario:
+            cur.execute("""
+                SELECT COUNT(*) AS total
+                FROM senha_redefinicoes
+                WHERE usuario_id = %s AND created_at > NOW() - INTERVAL '1 hour'
+            """, (usuario["id"],))
+            if cur.fetchone()["total"] < LINKS_POR_HORA:
+                token = secrets.token_urlsafe(32)
+                token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+                cur.execute("""
+                    INSERT INTO senha_redefinicoes (usuario_id, token_hash, expira_em)
+                    VALUES (%s, %s, NOW() + INTERVAL '1 hour')
+                """, (usuario["id"], token_hash))
+                conn.commit()
+
+                base = os.getenv("APP_URL", "https://granasimples.vercel.app").rstrip("/")
+                link = f"{base}{url_for('auth.redefinir_senha', token=token)}"
+                primeiro_nome = (usuario["nome"] or "").split(" ")[0] or "Olá"
+                texto = (
+                    f"Oi, {primeiro_nome}!\n\n"
+                    "Alguém pediu para criar uma senha nova na sua conta do GranaSimples.\n"
+                    "Se foi você, abra o link abaixo. Ele vale por 1 hora e funciona uma vez só:\n\n"
+                    f"{link}\n\n"
+                    "Se não foi você, é só ignorar este email. Sua senha continua a mesma.\n\n"
+                    "GranaSimples"
+                )
+                try:
+                    enviar_email(email, "Crie uma senha nova no GranaSimples", texto)
+                except Exception as e:
+                    logger.exception(f"Erro ao enviar email de nova senha: {e}")
+                    return render_template(
+                        "esqueci_senha.html",
+                        erro="Não conseguimos enviar o email agora. Tente de novo em alguns minutos.",
+                        email=email,
+                    )
+            else:
+                logger.info("Esqueci a senha: limite de links por hora atingido.")
+
+        return render_template("esqueci_senha.html", enviado=True)
+    except Exception as e:
+        if conn:
+            conn.rollback()
+        logger.exception(f"Erro no esqueci a senha: {e}")
+        return render_template(
+            "esqueci_senha.html",
+            erro="Não foi possível processar agora. Tente de novo em alguns minutos.",
+            email=email,
+        )
     finally:
         if conn:
             conn.close()

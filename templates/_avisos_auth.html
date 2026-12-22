@@ -1,0 +1,11 @@
+{# Avisos das telas de entrada: flutuam no topo, somem sozinhos e têm botão de fechar. #}
+{% set avisos_flash = get_flashed_messages(with_categories=true) %}
+{% if erro or aviso or avisos_flash %}
+<div class="toast-container" aria-live="polite" aria-atomic="true">
+    {% if erro %}<div class="toast toast-erro" role="alert">{{ erro }}</div>{% endif %}
+    {% if aviso %}<div class="toast toast-sucesso">{{ aviso }}</div>{% endif %}
+    {% for categoria, mensagem in avisos_flash %}
+        <div class="toast toast-{{ categoria if categoria in ['sucesso', 'aviso'] else 'erro' }}">{{ mensagem }}</div>
+    {% endfor %}
+</div>
+{% endif %}

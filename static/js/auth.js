@@ -9,4 +9,27 @@ document.addEventListener("DOMContentLoaded", () => {
             botao.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
         });
     });
+
+    // Avisos: todos têm botão de fechar e somem sozinhos.
+    // Erros ficam um pouco mais na tela, para dar tempo de ler.
+    document.querySelectorAll(".toast").forEach((toast) => {
+        const fecharAviso = () => {
+            if (toast.classList.contains("toast-esconder")) return;
+            toast.classList.add("toast-esconder");
+            setTimeout(() => toast.remove(), 320);
+        };
+
+        const fechar = document.createElement("button");
+        fechar.type = "button";
+        fechar.className = "toast-fechar";
+        fechar.setAttribute("aria-label", "Fechar aviso");
+        fechar.textContent = "\u00d7";
+        fechar.addEventListener("click", fecharAviso);
+        toast.appendChild(fechar);
+
+        const tempo = toast.classList.contains("toast-erro") ? 6000 : 4000;
+        let timer = setTimeout(fecharAviso, tempo);
+        toast.addEventListener("mouseenter", () => clearTimeout(timer));
+        toast.addEventListener("mouseleave", () => { timer = setTimeout(fecharAviso, 2000); });
+    });
 });

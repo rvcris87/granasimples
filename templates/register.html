@@ -25,9 +25,7 @@
     <h1>Criar conta</h1>
     <p>Comece a organizar sua vida financeira</p>
 
-    {% if erro %}
-        <div class="toast toast-erro">{{ erro }}</div>
-    {% endif %}
+    {% include '_avisos_auth.html' %}
 
     <form method="POST" action="{{ url_for('auth.register') }}">
         <input type='hidden' name="csrf_token" value="{{ csrf_token() }}">

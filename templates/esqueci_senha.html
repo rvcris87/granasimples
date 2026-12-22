@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esqueci a senha - GranaSimples</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+{% include '_pwa_head.html' %}
+</head>
+<body class="login-page">
+
+<div class="login-container">
+    <div class="auth-card-header">
+        <a href="/" class="brand-lockup">
+            <span class="brand-mark">G</span>
+            <span>GranaSimples</span>
+        </a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">
+            <span class="theme-icon-moon">☾</span>
+            <span class="theme-icon-sun">☀</span>
+        </button>
+    </div>
+
+    <h1>Esqueci a senha</h1>
+    {% if enviado %}
+        <p>Se esse email tiver uma conta no GranaSimples, mandamos um link para criar uma senha nova. Ele vale por 1 hora e funciona uma vez só.</p>
+        <p>Não chegou? Olhe a caixa de spam ou peça de novo daqui a alguns minutos.</p>
+    {% else %}
+        <p>Digite o email da sua conta. Vamos mandar um link para você criar uma senha nova.</p>
+
+        {% include '_avisos_auth.html' %}
+
+        <form method="POST" action="{{ url_for('auth.esqueci_senha') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="auth-field">
+                <span>Email</span>
+                <input type="email" name="email" placeholder="seu@email.com" value="{{ email or '' }}" autocomplete="email" required autofocus>
+            </label>
+            <button type="submit" class="btn">Enviar link</button>
+        </form>
+    {% endif %}
+
+    <p class="auth-footer">
+        <a href="{{ url_for('auth.login') }}">Voltar para o login</a>
+    </p>
+</div>
+
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+</body>
+</html>
