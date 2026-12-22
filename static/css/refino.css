@@ -2311,3 +2311,104 @@ select optgroup {
 .categoria-item summary::-webkit-details-marker {
     display: none;
 }
+
+/* ---------------------------------------------------------------------------
+ * Padrão único: cartões soltos com sombra leve, sem fundo cinza agrupado atrás
+ * (transações, metas, gastos fixos, família, avisos, configurações, formulários)
+ * ------------------------------------------------------------------------- */
+
+:root {
+    --sombra-cartao: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.06);
+    --fundo-cartao: var(--surface);
+}
+
+[data-theme="dark"] {
+    --sombra-cartao: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --fundo-cartao: var(--surface-2);
+}
+
+/* As listas viram só um espaço entre cartões */
+.compact-list,
+.transacoes-lista,
+.settings-list,
+.gastos-fixos-lista,
+.lista-metas,
+.familia-membros-lista,
+.painel-card .compact-list,
+.painel-card .transacoes-lista,
+.painel-card .settings-list,
+.painel-card .gastos-fixos-lista {
+    display: grid;
+    gap: 10px;
+    overflow: visible;
+    border-radius: 0;
+    background: transparent;
+}
+
+/* Cada item é um cartão */
+.compact-row,
+.settings-list > div,
+.transacoes-lista > .transacao-card,
+.deslize,
+.gasto-fixo-item,
+.meta-item,
+.insight-item,
+.insights-classicos p,
+.lancamentos-pendentes,
+.lancamentos-ok,
+.familia-membro-item,
+.familia-contribuicao,
+.inteligencia-card,
+.categoria-item {
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--fundo-cartao);
+    box-shadow: var(--sombra-cartao);
+}
+
+.compact-row + .compact-row,
+.settings-list > div + div,
+.transacao-card + .transacao-card,
+.gasto-fixo-item + .gasto-fixo-item,
+.deslize + .deslize {
+    box-shadow: var(--sombra-cartao);
+}
+
+/* No deslizar, a sombra fica no cartão de fora; o de dentro só cobre as ações */
+.deslize {
+    overflow: hidden;
+}
+
+.deslize > .transacao-card {
+    border-radius: inherit;
+    background: var(--fundo-cartao);
+    box-shadow: none;
+}
+
+.gasto-fixo-item,
+.familia-membro-item,
+.compact-row,
+.settings-list > div {
+    padding: 12px 16px;
+}
+
+/* Formulários estilo Ajustes: bloco branco com sombra, sem cinza atrás */
+.grupo-ajustes {
+    background: var(--fundo-cartao);
+    box-shadow: var(--sombra-cartao);
+}
+
+.transacao-editar .grupo-ajustes {
+    background: var(--surface);
+    box-shadow: 0 0 0 0.5px var(--separador);
+}
+
+[data-theme="dark"] .transacao-editar .grupo-ajustes {
+    background: var(--surface-strong, #3a3a3c);
+}
+
+dialog.sheet .grupo-ajustes,
+.modal-content .grupo-ajustes {
+    background: var(--preenchimento);
+    box-shadow: none;
+}
