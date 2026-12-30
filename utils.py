@@ -1415,3 +1415,125 @@ def calcular_serie_saldo_diario(usuario_id, conn=None, hoje=None):
         serie.append([dia.isoformat(), round(saldo, 2)])
         dia += timedelta(days=1)
     return serie
+
+
+def calcular_gastos_por_categoria(usuario_id, mes, conn=None):
+    """Tabela "Para onde foi o dinheiro": quanto saiu em cada categoria.
+
+    Devolve duas visões das saídas (sem movimentações de metas):
+    - "mes": o mês escolhido, com os lançamentos de cada categoria;
+    - "ano": o ano inteiro desse mês, com o total de cada mês por categoria.
+    Cada linha traz nome, total, quantidade de lançamentos e % do total.
+    """
+    fechar_conn = conn is None
+    conn = conn or conectar()
+    cur = conn.cursor()
+
+    inicio_mes, fim_mes = intervalo_mes(mes)
+    ano = inicio_mes.year
+
+    try:
+        cur.execute("""
+            SELECT
+                COALESCE(c.id, 0) AS categoria_id,
+                COALESCE(c.nome, 'Sem categoria') AS categoria_nome,
+                EXTRACT(MONTH FROM t.data)::int AS mes_numero,
+                COUNT(*) AS quantidade,
+                COALESCE(SUM(t.valor), 0) AS total
+            FROM transacoes t
+            LEFT JOIN categorias c
+              ON t.categoria_id = c.id
+             AND c.usuario_id = t.usuario_id
+            WHERE t.usuario_id = %s
+              AND t.meta_id IS NULL
+              AND t.tipo = 'saida'
+              AND t.data >= %s
+              AND t.data < %s
+            GROUP BY 1, 2, 3
+        """, (usuario_id, date(ano, 1, 1), date(ano + 1, 1, 1)))
+        linhas_ano = cur.fetchall()
+
+        cur.execute("""
+            SELECT
+                COALESCE(t.categoria_id, 0) AS categoria_id,
+                t.descricao,
+                t.data,
+                t.valor
+            FROM transacoes t
+            LEFT JOIN categorias c
+              ON t.categoria_id = c.id
+             AND c.usuario_id = t.usuario_id
+            WHERE t.usuario_id = %s
+              AND t.meta_id IS NULL
+              AND t.tipo = 'saida'
+              AND t.data >= %s
+              AND t.data < %s
+            ORDER BY t.valor DESC, t.data DESC, t.id DESC
+        """, (usuario_id, inicio_mes, fim_mes))
+        lancamentos_mes = cur.fetchall()
+    finally:
+        if fechar_conn:
+            conn.close()
+
+    lancamentos_por_categoria = {}
+    for item in lancamentos_mes:
+        lancamentos_por_categoria.setdefault(int(item["categoria_id"]), []).append({
+            "descricao": item["descricao"] or "Sem descrição",
+            "data": item["data"],
+            "valor": float(item["valor"] or 0),
+        })
+
+    visao_mes = {}
+    visao_ano = {}
+    for linha in linhas_ano:
+        chave = int(linha["categoria_id"])
+        total = float(linha["total"] or 0)
+        quantidade = int(linha["quantidade"] or 0)
+
+        anual = visao_ano.setdefault(chave, {
+            "nome": linha["categoria_nome"],
+            "total": 0.0,
+            "quantidade": 0,
+            "meses": [0.0] * 12,
+        })
+        anual["total"] += total
+        anual["quantidade"] += quantidade
+        anual["meses"][int(linha["mes_numero"]) - 1] += total
+
+        if int(linha["mes_numero"]) == inicio_mes.month:
+            mensal = visao_mes.setdefault(chave, {
+                "nome": linha["categoria_nome"],
+                "total": 0.0,
+                "quantidade": 0,
+                "lancamentos": lancamentos_por_categoria.get(chave, []),
+            })
+            mensal["total"] += total
+            mensal["quantidade"] += quantidade
+
+    def montar(visao):
+        linhas = sorted(visao.values(), key=lambda l: (-l["total"], l["nome"].lower()))
+        total = sum(l["total"] for l in linhas)
+        maior = linhas[0]["total"] if linhas else 0
+        for l in linhas:
+            l["percentual"] = (l["total"] / total * 100) if total else 0
+            l["largura"] = (l["total"] / maior * 100) if maior else 0
+        return {
+            "linhas": linhas,
+            "total": total,
+            "quantidade": sum(l["quantidade"] for l in linhas),
+        }
+
+    resultado_ano = montar(visao_ano)
+    for l in resultado_ano["linhas"]:
+        l["meses"] = [
+            {"nome": _MESES_PT[i].capitalize(), "valor": valor}
+            for i, valor in enumerate(l["meses"])
+            if valor
+        ]
+
+    return {
+        "mes_nome": formatar_mes_extenso(mes),
+        "ano": ano,
+        "mes": montar(visao_mes),
+        "ano_dados": resultado_ano,
+    }
