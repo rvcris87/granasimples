@@ -6,6 +6,7 @@ from psycopg2 import OperationalError
 from decorators import login_required
 from utils import (
     calcular_dados_dashboard,
+    calcular_gastos_por_categoria,
     buscar_categorias,
     calcular_tendencia_6_meses,
     calcular_previsao_gastos,
@@ -93,6 +94,16 @@ def app_dashboard():
         mostrar_consentimento = (usuario_res and usuario_res["consentimento_termos_em"] is None)
 
         try:
+            gastos_categorias = calcular_gastos_por_categoria(usuario_id, mes, conn=conn)
+        except Exception as e:
+            logger.warning(
+                "Falha ao montar a tabela de gastos por categoria para usuario %s: %s",
+                usuario_id,
+                e
+            )
+            gastos_categorias = None
+
+        try:
             uso_categorias = buscar_uso_categorias(usuario_id, conn=conn)
         except Exception as e:
             logger.warning(
@@ -170,6 +181,7 @@ def app_dashboard():
         categorias_labels=dados.get("categorias_labels", []),
         categorias_valores=dados.get("categorias_valores", []),
         categorias=categorias,
+        gastos_categorias=gastos_categorias,
         insights=dados.get("insights", []),
         comparacao_percentual=float(dados.get("comparacao_percentual", 0) or 0),
         mensagem_comparacao=dados.get("mensagem_comparacao", ""),

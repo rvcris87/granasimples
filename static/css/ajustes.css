@@ -707,3 +707,178 @@ h3,
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
 }
+
+/* Tabela "Para onde foi o dinheiro": gastos por categoria */
+.tabela-categorias {
+    display: grid;
+    gap: 16px;
+}
+
+.tc-alternador {
+    max-width: 340px;
+}
+
+.tabela-categorias:has(#tc-periodo-mes:checked) .tc-vista-ano,
+.tabela-categorias:has(#tc-periodo-ano:checked) .tc-vista-mes {
+    display: none;
+}
+
+.tc-cabecalho,
+.tc-linha > summary,
+.tc-total {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 3.2rem;
+    align-items: center;
+    column-gap: 12px;
+}
+
+.tc-cabecalho {
+    padding: 0 4px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.tc-cabecalho span:not(:first-child),
+.tc-valor,
+.tc-pct,
+.tc-total > :not(:first-child) {
+    text-align: right;
+}
+
+.tc-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tc-lista > li {
+    border-bottom: 1px solid var(--border);
+}
+
+.tc-linha > summary {
+    row-gap: 6px;
+    padding: 12px 4px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.tc-linha > summary::-webkit-details-marker {
+    display: none;
+}
+
+.tc-linha > summary:focus-visible {
+    outline: 2px solid var(--green-ink);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.tc-nome {
+    display: grid;
+    min-width: 0;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.tc-nome small,
+.tc-total small,
+.tc-detalhe-texto small {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
+.tc-valor {
+    color: var(--text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tc-pct {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tc-barra {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--graf-trilho);
+    overflow: hidden;
+}
+
+.tc-barra > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--muted);
+    opacity: 0.45;
+}
+
+.tc-linha.is-maior .tc-barra > span {
+    background: var(--graf-desce);
+    opacity: 1;
+}
+
+.tc-linha[open] > summary {
+    padding-bottom: 8px;
+}
+
+.tc-detalhes {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    list-style: none;
+}
+
+.tc-detalhes li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.875rem;
+}
+
+.tc-detalhe-texto {
+    display: grid;
+    min-width: 0;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.tc-detalhe-valor {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.tc-detalhe-mais {
+    color: var(--muted);
+}
+
+.tc-total {
+    padding: 12px 4px 0;
+    color: var(--text);
+}
+
+.tc-total > span:first-child {
+    display: grid;
+    font-weight: 600;
+}
+
+.tc-total strong {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tc-total > span:last-child {
+    color: var(--muted);
+    font-size: 0.85rem;
+}

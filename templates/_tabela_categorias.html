@@ -1,0 +1,81 @@
+{# Tabela "Para onde foi o dinheiro": gastos por categoria, no mês ou no ano. #}
+{% macro tabela_categorias(dados) %}
+{% if dados %}
+{% set nome_mes = dados.mes_nome.split(' de ')[0] %}
+<section class="painel-card tabela-categorias" aria-labelledby="titulo-tabela-categorias">
+    <div class="painel-card-header">
+        <div>
+            <h2 id="titulo-tabela-categorias">Para onde foi o dinheiro</h2>
+            <p>Quanto saiu em cada categoria. Toque numa linha para ver os detalhes.</p>
+        </div>
+    </div>
+
+    <div class="alternador tc-alternador" role="radiogroup" aria-label="Período da tabela">
+        <input type="radio" name="tc-periodo" value="mes" id="tc-periodo-mes" checked>
+        <label for="tc-periodo-mes">{{ nome_mes }}</label>
+        <input type="radio" name="tc-periodo" value="ano" id="tc-periodo-ano">
+        <label for="tc-periodo-ano">Ano de {{ dados.ano }}</label>
+    </div>
+
+    <div class="tc-vista tc-vista-mes">
+        {{ _tabela(dados.mes, "mes", "Nenhum gasto em " ~ nome_mes|lower ~ ".") }}
+    </div>
+    <div class="tc-vista tc-vista-ano">
+        {{ _tabela(dados.ano_dados, "ano", "Nenhum gasto em " ~ dados.ano ~ ".") }}
+    </div>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro _tabela(visao, tipo, vazio) %}
+{% if visao.linhas %}
+<div class="tc-cabecalho" aria-hidden="true">
+    <span>Categoria</span>
+    <span>Gasto</span>
+    <span>%</span>
+</div>
+<ul class="tc-lista">
+    {% for linha in visao.linhas %}
+    <li>
+        <details class="tc-linha{% if loop.first %} is-maior{% endif %}">
+            <summary>
+                <span class="tc-nome">{{ linha.nome }}<small>{{ linha.quantidade }} {{ 'lançamento' if linha.quantidade == 1 else 'lançamentos' }}</small></span>
+                <span class="tc-valor">{{ linha.total|brl }}</span>
+                <span class="tc-pct">{{ linha.percentual|pct(0) }}</span>
+                <span class="tc-barra" aria-hidden="true"><span style="width: {{ '%.1f'|format(linha.largura) }}%"></span></span>
+            </summary>
+            {% if tipo == "mes" %}
+            <ul class="tc-detalhes">
+                {% for item in linha.lancamentos[:40] %}
+                <li>
+                    <span class="tc-detalhe-texto">{{ item.descricao }}<small>{{ item.data.strftime('%d/%m') if item.data else '' }}</small></span>
+                    <span class="tc-detalhe-valor">{{ item.valor|brl }}</span>
+                </li>
+                {% endfor %}
+                {% if linha.lancamentos|length > 40 %}
+                <li class="tc-detalhe-mais">E mais {{ linha.lancamentos|length - 40 }} lançamentos menores.</li>
+                {% endif %}
+            </ul>
+            {% else %}
+            <ul class="tc-detalhes">
+                {% for m in linha.meses %}
+                <li>
+                    <span class="tc-detalhe-texto">{{ m.nome }}</span>
+                    <span class="tc-detalhe-valor">{{ m.valor|brl }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </details>
+    </li>
+    {% endfor %}
+</ul>
+<div class="tc-total">
+    <span>Total<small>{{ visao.quantidade }} {{ 'lançamento' if visao.quantidade == 1 else 'lançamentos' }}</small></span>
+    <strong>{{ visao.total|brl }}</strong>
+    <span>100%</span>
+</div>
+{% else %}
+<p class="vazio">{{ vazio }}</p>
+{% endif %}
+{% endmacro %}

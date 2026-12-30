@@ -13,6 +13,7 @@
 </head>
 
 {% import "_graficos.html" as graficos %}
+{% import "_tabela_categorias.html" as tabela %}
 <body class="dashboard-page">
 <div class="app-shell">
     <aside class="sidebar" aria-label="Navegação principal">
@@ -223,6 +224,8 @@
                         <small>{{ (percentual_gastos_fixos or 0)|pct }} das saídas</small>
                     </article>
                 </section>
+                {{ tabela.tabela_categorias(gastos_categorias) }}
+
                 <section class="insights-curtos" aria-label="Resumo rápido do mês">
                     <article class="insight-item insight-{{ inteligencia.status_comparacao or 'neutro' }}">
                         <strong>Alerta principal:</strong> {{ inteligencia.alerta_gastos }}
