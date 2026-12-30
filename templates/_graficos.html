@@ -4,7 +4,7 @@
 <div class="grafico-saldo{% if compacto %} is-compacto{% endif %}" id="{{ id }}" data-grafico-saldo data-periodo="3M" data-serie='{{ serie | tojson }}'>
     <div class="grafico-cabecalho">
         <div class="grafico-cotacao">
-            <p class="grafico-titulo">Total guardado até hoje</p>
+            <p class="grafico-titulo">Sobrou até hoje</p>
             <p class="grafico-valor" data-grafico-valor>{{ (serie[-1][1] if serie else 0)|brl }}</p>
             <p class="grafico-variacao-linha"><span data-grafico-variacao></span> <span class="grafico-data" data-grafico-data></span></p>
         </div>
