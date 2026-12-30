@@ -296,6 +296,7 @@ def usar_saldo_meta(meta_id):
             WHERE usuario_id = %s
               AND id <> %s
               AND COALESCE(ativo, TRUE) = TRUE
+              AND COALESCE(fora_do_saldo, FALSE) = FALSE
         """, (usuario_id, meta_id))
         total_reservado_outras_metas = Decimal(cur.fetchone()["total_reservado"] or 0)
         saldo_disponivel = saldo_real - total_reservado_outras_metas
