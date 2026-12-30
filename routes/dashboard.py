@@ -177,7 +177,7 @@ def app_dashboard():
         saldo=float(dados.get("saldo", 0) or 0),
         saldo_global=float(dados_globais.get("saldo_global", 0) or 0),
         serie_saldo=serie_saldo,
-        saldo_disponivel=float(dados_globais.get("saldo_global", 0) or 0) - float(sum(m["valor_atual"] or 0 for m in dados.get("metas", []))),
+        saldo_disponivel=float(dados_globais.get("saldo_global", 0) or 0) - float(sum(m["valor_atual"] or 0 for m in dados.get("metas", []) if not m.get("fora_do_saldo"))),
         categorias_labels=dados.get("categorias_labels", []),
         categorias_valores=dados.get("categorias_valores", []),
         categorias=categorias,

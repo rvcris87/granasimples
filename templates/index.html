@@ -169,7 +169,7 @@
             <section class="app-section is-active" id="visao-geral" data-section="visao-geral" aria-labelledby="titulo-visao-geral">
                 {% set uso_categorias_safe = uso_categorias | default({}, true) %}
                 {% set movimentacoes_metas_safe = movimentacoes_metas | default({}, true) %}
-                {% set reservado_metas = (metas | sum(attribute='valor_atual') | float) if metas else 0.0 %}
+                {% set reservado_metas = (metas | rejectattr('fora_do_saldo') | sum(attribute='valor_atual') | float) if metas else 0.0 %}
                 <div class="section-heading">
                     <div>
                         <h2 id="titulo-visao-geral">Resumo do mês</h2>

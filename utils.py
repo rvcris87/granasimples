@@ -185,7 +185,7 @@ def calcular_dados_dashboard(usuario_id, mes="", conn=None):
     
     # metas
     cur.execute("""
-        SELECT id, titulo, valor_meta, valor_atual
+        SELECT id, titulo, valor_meta, valor_atual, COALESCE(fora_do_saldo, FALSE) AS fora_do_saldo
         FROM metas
         WHERE usuario_id = %s
           AND COALESCE(ativo, TRUE) = TRUE
