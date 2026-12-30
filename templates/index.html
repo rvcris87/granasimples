@@ -184,7 +184,7 @@
 
                         <div class="saldo-calculo">
                             <div class="saldo-calculo-linha">
-                                <div class="saldo-calculo-label">Total guardado até hoje</div>
+                                <div class="saldo-calculo-label">Sobrou até hoje (entradas menos saídas)</div>
                                 <div class="saldo-calculo-valor">{{ (saldo_global or 0)|brl }}</div>
                             </div>
                             <div class="saldo-calculo-linha">
@@ -194,9 +194,9 @@
                         </div>
 
                         {% if saldo_disponivel < 0 %}
-                        <small class="saldo-alerta-negativo"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#triangle-alert"></use></svg> Você separou para metas mais do que tem guardado.</small>
+                        <small class="saldo-alerta-negativo"><svg class="icone" aria-hidden="true"><use href="{{ icones_url }}#triangle-alert"></use></svg> Você separou para metas mais do que sobrou.</small>
                         {% else %}
-                        <small>É o que você pode usar: tudo o que tem guardado, menos o que separou para metas.</small>
+                        <small>É o que você pode usar: o que sobrou, menos o que separou para metas.</small>
                         {% endif %}
                     </article>
 
